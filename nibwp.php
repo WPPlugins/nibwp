@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: NIBWP
+ * Plugin Name: NIBWP – WordPress MCP Server for Claude & AI Agents
  * Plugin URI: https://wordpress.org/plugins/nibwp/
- * Description: Exposes WordPress as a Model Context Protocol (MCP) server so AI agents can read posts, terms, users, media, options, search results, and a per-site key-value memory store through a standard, permissioned interface.
- * Version: 1.0.0
+ * Description: Secure MCP (Model Context Protocol) server for WordPress — let Claude, ChatGPT, Gemini and Cursor read and manage your site via core Application Passwords. No API keys, no account.
+ * Version: 1.0.1
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Author: NIBWP
@@ -21,7 +21,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NIBWP_VERSION')) {
-    define('NIBWP_VERSION', '1.0.0');
+    define('NIBWP_VERSION', '1.0.1');
 }
 if (!defined('NIBWP_PLUGIN_DIR')) {
     define('NIBWP_PLUGIN_DIR', plugin_dir_path(__FILE__));

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-06-17 05:50+0000\n"
+"POT-Creation-Date: 2026-07-04 16:43+0000\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: nibwp\n"
 
@@ -566,237 +566,309 @@ msgstr ""
 msgid "You are not allowed to view this user."
 msgstr ""
 
-#: includes/admin.php:18 includes/admin.php:19
-msgid "NIBWP"
-msgstr ""
-
-#: includes/admin.php:211
+#: includes/admin.php:150
 msgid "DATA"
 msgstr ""
 
-#: includes/admin.php:217
+#: includes/admin.php:156
 msgid "HELP"
 msgstr ""
 
-#: includes/admin.php:235
+#: includes/admin.php:174
 msgid "MODEL CONTEXT PROTOCOL FOR WORDPRESS"
 msgstr ""
 
-#: includes/admin.php:253
+#: includes/admin.php:192
 msgid "ABILITIES"
 msgstr ""
 
-#: includes/admin.php:26 includes/admin.php:205 includes/admin.php:339
-msgid "Dashboard"
-msgstr ""
-
-#: includes/admin.php:263
+#: includes/admin.php:202
 msgid "Toggle navigation"
 msgstr ""
 
-#: includes/admin.php:268
+#: includes/admin.php:207
 msgid "MCP ON"
 msgstr ""
 
-#: includes/admin.php:269
+#: includes/admin.php:208
 msgid "Abilities:"
 msgstr ""
 
-#: includes/admin.php:27 includes/admin.php:206 includes/admin.php:380
-msgid "Connect"
-msgstr ""
-
-#: includes/admin.php:270
+#: includes/admin.php:209
 msgid "Memory:"
 msgstr ""
 
-#: includes/admin.php:271
+#: includes/admin.php:210
 msgid "Toggle dark mode"
 msgstr ""
 
-#: includes/admin.php:28 includes/admin.php:207 includes/admin.php:484
-msgid "AI Abilities"
+#: includes/admin.php:24 includes/admin.php:25
+msgid "NIBWP"
 msgstr ""
 
-#: includes/admin.php:29 includes/admin.php:213 includes/admin.php:537
-msgid "Memory"
+#: includes/admin.php:275
+msgid "Settings saved."
 msgstr ""
 
-#: includes/admin.php:30 includes/admin.php:219 includes/admin.php:594
-msgid "How-To"
-msgstr ""
-
-#: includes/admin.php:340
+#: includes/admin.php:310
 msgid "WordPress is reachable as a Model Context Protocol server. Connect an AI client to start calling the abilities below."
 msgstr ""
 
-#: includes/admin.php:344
+#: includes/admin.php:314
 msgid "Abilities exposed"
 msgstr ""
 
-#: includes/admin.php:345
+#: includes/admin.php:315
 msgid "Memory entries"
 msgstr ""
 
-#: includes/admin.php:346
+#: includes/admin.php:316
 msgid "Plugin version"
 msgstr ""
 
-#: includes/admin.php:347
+#: includes/admin.php:317
 msgid "PHP"
 msgstr ""
 
-#: includes/admin.php:351
+#: includes/admin.php:32 includes/admin.php:144 includes/admin.php:309
+msgid "Dashboard"
+msgstr ""
+
+#: includes/admin.php:321
 msgid "REST endpoint"
 msgstr ""
 
-#: includes/admin.php:354 includes/admin.php:388 includes/admin.php:405
+#: includes/admin.php:324 includes/admin.php:408
 msgid "Copy"
 msgstr ""
 
-#: includes/admin.php:355
+#: includes/admin.php:325
 msgid "Pair the endpoint with an Application Password on the Connect tab so your AI client can authenticate."
 msgstr ""
 
-#: includes/admin.php:381
-msgid "Three steps: copy the endpoint, generate an Application Password, paste both into your AI client."
+#: includes/admin.php:33 includes/admin.php:145
+msgid "Connect"
 msgstr ""
 
-#: includes/admin.php:385
-msgid "Endpoint"
+#: includes/admin.php:34 includes/admin.php:146 includes/admin.php:496
+msgid "AI Abilities"
 msgstr ""
 
-#: includes/admin.php:394
-msgid "Application Password"
+#: includes/admin.php:35 includes/admin.php:152 includes/admin.php:549
+msgid "Memory"
+msgstr ""
+
+#: includes/admin.php:36 includes/admin.php:158 includes/admin.php:606
+msgid "How-To"
+msgstr ""
+
+#: includes/admin.php:362
+msgid "Configuration"
+msgstr ""
+
+#: includes/admin.php:363
+msgid "Connect AI agents to your WordPress site via MCP."
+msgstr ""
+
+#: includes/admin.php:368
+msgid "HOW IT WORKS"
+msgstr ""
+
+#: includes/admin.php:369
+msgid "NIBWP gives your AI assistant (Claude, ChatGPT, Cursor…) a secure key to read and manage this site for you. Three quick steps:"
+msgstr ""
+
+#: includes/admin.php:371
+msgid "Turn on AI Abilities below."
+msgstr ""
+
+#: includes/admin.php:372
+msgid "Create a secure connection key."
+msgstr ""
+
+#: includes/admin.php:373
+msgid "Paste the ready-made prompt into your AI — it connects itself."
+msgstr ""
+
+#: includes/admin.php:379
+msgid "Enable AI Abilities"
+msgstr ""
+
+#: includes/admin.php:386
+msgid "Turn on AI Abilities for this site"
+msgstr ""
+
+#: includes/admin.php:389
+msgid "Security note:"
+msgstr ""
+
+#: includes/admin.php:390
+msgid "When enabled, AI agents can execute PHP code and perform filesystem operations on this site. Always keep backups."
+msgstr ""
+
+#: includes/admin.php:392
+msgid "Use NIBWP with a capable AI model and set your client to ask for confirmation before every action. Read what the agent is about to do before approving."
+msgstr ""
+
+#: includes/admin.php:393
+msgid "Save Settings"
 msgstr ""
 
 #: includes/admin.php:399
-msgid "Application Passwords are disabled in this WordPress installation. Enable them (or use cookie auth from a logged-in session) before connecting."
+msgid "Application Password"
 msgstr ""
 
 #: includes/admin.php:402
+msgid "Application Passwords are disabled in this WordPress installation. Enable them before connecting."
+msgstr ""
+
+#: includes/admin.php:405
 msgid "Copy this password now — it will never be shown again."
 msgstr ""
 
-#. translators: %s: WordPress username (wrapped in a <code> tag).
-#: includes/admin.php:410
-msgid "Username: %s"
+#: includes/admin.php:411
+msgid "Generate an application password that your AI client will use to authenticate with WordPress. The password is embedded into the connection text in step 3."
 msgstr ""
 
-#. translators: %s: WordPress username (wrapped in a <code> tag).
-#: includes/admin.php:417
-msgid "Generate a one-shot password tied to %s. It is stored hashed by WordPress core; you copy the plaintext into your AI client."
+#: includes/admin.php:414 includes/admin.php:452 includes/admin.php:509
+msgid "Name"
 msgstr ""
 
-#: includes/admin.php:424
-msgid "Generate password"
+#: includes/admin.php:415
+msgid "e.g. Cursor on laptop, Claude Desktop"
 msgstr ""
 
-#. translators: %d: number of Application Passwords already created for this user.
-#: includes/admin.php:430
-msgid "%d existing password."
-msgid_plural "%d existing passwords."
-msgstr[0] ""
-msgstr[1] ""
+#: includes/admin.php:416
+msgid "A label to identify this credential later. Leave blank to use \"NIBWP\"."
+msgstr ""
+
+#: includes/admin.php:418
+msgid "Generate another application password"
+msgstr ""
+
+#: includes/admin.php:418
+msgid "Generate application password"
+msgstr ""
+
+#: includes/admin.php:422
+msgid "I already have an application password"
+msgstr ""
+
+#: includes/admin.php:429
+msgid "Connect your AI"
+msgstr ""
+
+#: includes/admin.php:431
+msgid "Paste this ready-made prompt into Claude, ChatGPT, or Cursor — it will connect itself."
+msgstr ""
 
 #: includes/admin.php:433
-msgid "Manage"
+msgid "Copy prompt"
 msgstr ""
 
-#: includes/admin.php:442
-msgid "Add to your AI client"
+#: includes/admin.php:435
+msgid "Generate a password in step 2 first, or replace YOUR_APPLICATION_PASSWORD with an existing one."
 msgstr ""
 
-#: includes/admin.php:444
-msgid "Claude Code (CLI)"
+#. translators: %d: number of existing application passwords.
+#: includes/admin.php:447
+msgid "Manage existing application passwords (%d)"
 msgstr ""
 
-#: includes/admin.php:448
-msgid "Claude desktop app"
+#: includes/admin.php:453
+msgid "Created"
 msgstr ""
 
-#: includes/admin.php:460
-msgid "Test from the command line"
+#: includes/admin.php:454
+msgid "Last used"
 msgstr ""
 
-#: includes/admin.php:463
-msgid "Replace <APP_PASSWORD> with the password from step 2."
+#: includes/admin.php:455
+msgid "Actions"
 msgstr ""
 
-#: includes/admin.php:485
+#: includes/admin.php:462
+msgid "Never"
+msgstr ""
+
+#: includes/admin.php:464
+msgid "Revoke this application password? Any client using it will stop working."
+msgstr ""
+
+#: includes/admin.php:467
+msgid "Revoke"
+msgstr ""
+
+#: includes/admin.php:497
 msgid "Every ability listed here is callable from an authenticated MCP client. Each requires the manage_options capability by default."
 msgstr ""
 
 #. translators: %d: number of registered abilities.
-#: includes/admin.php:490
+#: includes/admin.php:502
 msgid "%d abilities"
 msgstr ""
 
-#: includes/admin.php:494
+#: includes/admin.php:506
 msgid "Nothing registered yet."
 msgstr ""
 
-#: includes/admin.php:497
-msgid "Name"
-msgstr ""
-
-#: includes/admin.php:497
+#: includes/admin.php:509
 msgid "Description"
 msgstr ""
 
-#: includes/admin.php:538
+#: includes/admin.php:550
 msgid "Key/value entries written by AI clients. Stored as a single non-autoloaded WordPress option."
 msgstr ""
 
 #. translators: %d: number of stored memory entries.
-#: includes/admin.php:543
+#: includes/admin.php:555
 msgid "%d entries"
 msgstr ""
 
-#: includes/admin.php:547
+#: includes/admin.php:559
 msgid "Empty — connect an AI client and let it save context."
 msgstr ""
 
-#: includes/admin.php:550
+#: includes/admin.php:562
 msgid "Key"
 msgstr ""
 
-#: includes/admin.php:550
+#: includes/admin.php:562
 msgid "Value (preview)"
 msgstr ""
 
-#: includes/admin.php:564
+#: includes/admin.php:576
 msgid "Delete"
 msgstr ""
 
-#: includes/admin.php:573
+#: includes/admin.php:585
 msgid "Clear all memory entries?"
 msgstr ""
 
-#: includes/admin.php:574
+#: includes/admin.php:586
 msgid "Clear all"
 msgstr ""
 
-#: includes/admin.php:595
+#: includes/admin.php:607
 msgid "Short reference: what this plugin does, how to extend it, how to lock it down."
 msgstr ""
 
-#: includes/admin.php:598
+#: includes/admin.php:610
 msgid "Register your own ability"
 msgstr ""
 
-#: includes/admin.php:618
+#: includes/admin.php:630
 msgid "Tighten the permission gate"
 msgstr ""
 
-#: includes/admin.php:626
+#: includes/admin.php:638
 msgid "Disable a specific ability"
 msgstr ""
 
-#: includes/admin.php:634
+#: includes/admin.php:646
 msgid "Privacy"
 msgstr ""
 
-#: includes/admin.php:636
+#: includes/admin.php:648
 msgid "No external network calls. Your content stays on your site. The MCP endpoint is served from your own WordPress install."
 msgstr ""

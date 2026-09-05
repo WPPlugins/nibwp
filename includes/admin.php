@@ -70,9 +70,91 @@ function nibwp_admin_admin_assets(string $hook): void
             setTimeout(function(){ btn.textContent = orig; }, 1500);
         });
     });
+    // Dismiss the upsell banner (optimistic hide + persist per-user).
+    document.addEventListener('click', function(e){
+        var x = e.target.closest('.nm-banner__close');
+        if (!x) return;
+        var banner = x.closest('.nm-banner');
+        if (banner) banner.remove();
+        if (!window.NIBWP_LTD) return;
+        var body = new URLSearchParams({ action: 'nibwp_dismiss_ltd', _wpnonce: window.NIBWP_LTD.nonce });
+        try { fetch(window.NIBWP_LTD.ajax, { method: 'POST', credentials: 'same-origin', body: body }); } catch(err){}
+    });
 })();
 JS;
+    wp_localize_script('nibwp-admin', 'NIBWP_LTD', [
+        'ajax'  => admin_url('admin-ajax.php'),
+        'nonce' => wp_create_nonce('nibwp_dismiss_ltd'),
+    ]);
     wp_add_inline_script('nibwp-admin', $js);
+}
+
+/**
+ * Persist dismissal of the upsell banner per-user (survives reloads/devices).
+ */
+function nibwp_admin_dismiss_ltd(): void
+{
+    if (!check_ajax_referer('nibwp_dismiss_ltd', '_wpnonce', false) || !current_user_can('manage_options')) {
+        wp_send_json_error(null, 403);
+    }
+    update_user_meta(get_current_user_id(), 'nibwp_ltd_dismissed', 1);
+    wp_send_json_success();
+}
+add_action('wp_ajax_nibwp_dismiss_ltd', 'nibwp_admin_dismiss_ltd');
+
+/**
+ * Dismissible founder-LTD / Pro upsell banner, shown on the plugin's own pages
+ * until the user dismisses it.
+ */
+function nibwp_admin_render_upsell_banner(): void
+{
+    if (get_user_meta(get_current_user_id(), 'nibwp_ltd_dismissed', true)) {
+        return;
+    }
+    $pro = [
+        __('All typed AI abilities — read & write your whole site', 'nibwp'),
+        __('30+ premium integrations — WooCommerce, ACF, SEO, every builder', 'nibwp'),
+        __('Workflows + AI Jobs with a full audit log', 'nibwp'),
+        __('1-click setup for 15+ AI clients & granular permissions', 'nibwp'),
+        __('Priority email support', 'nibwp'),
+    ];
+    $bundle = [
+        __('Everything in Pro', 'nibwp'),
+        __('All Pro Skills — Bricks, Elementor, EtchWP & ACSS', 'nibwp'),
+        __('Figma Studio — turn Figma frames into real WordPress builds', 'nibwp'),
+        __('Future Skills auto-unlock, free forever', 'nibwp'),
+    ];
+    ?>
+    <div class="nm-banner" role="complementary">
+        <button type="button" class="nm-banner__close" aria-label="<?php esc_attr_e('Dismiss', 'nibwp'); ?>">&times;</button>
+        <div class="nm-banner__head">
+            <span class="nm-banner__badge"><?php esc_html_e('FOUNDER EARLY-BIRD · LIFETIME', 'nibwp'); ?></span>
+            <h3 class="nm-banner__title"><?php esc_html_e('Run your entire website just by talking to your AI agent', 'nibwp'); ?></h3>
+            <p class="nm-banner__sub"><?php esc_html_e('Create, manage and maintain your WordPress site hands-free — tell your agent what you want and it does it directly on your site. No dashboards, no copy-paste.', 'nibwp'); ?></p>
+        </div>
+        <div class="nm-banner__grid">
+            <div class="nm-banner__col">
+                <div class="nm-banner__col-h"><?php esc_html_e('NIBWP Pro', 'nibwp'); ?></div>
+                <ul class="nm-banner__list">
+                    <?php foreach ($pro as $f): ?><li><?php echo esc_html($f); ?></li><?php endforeach; ?>
+                </ul>
+            </div>
+            <div class="nm-banner__col nm-banner__col--bundle">
+                <div class="nm-banner__col-h"><?php esc_html_e('Bundle', 'nibwp'); ?> <span class="nm-banner__best"><?php esc_html_e('BEST VALUE', 'nibwp'); ?></span></div>
+                <ul class="nm-banner__list">
+                    <?php foreach ($bundle as $f): ?><li><?php echo esc_html($f); ?></li><?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
+        <div class="nm-banner__foot">
+            <p class="nm-banner__fomo"><?php esc_html_e('Founder pricing — limited early-bird seats. Your price is locked for life. Ends soon.', 'nibwp'); ?></p>
+            <div class="nm-banner__cta">
+                <a class="nm-btn nm-btn--primary" href="https://nibwp.com/early-bird/" target="_blank" rel="noopener"><?php esc_html_e('Claim my Founder Deal →', 'nibwp'); ?></a>
+                <a class="nm-btn nm-banner__ghost" href="https://nibwp.com/pricing" target="_blank" rel="noopener"><?php esc_html_e('Compare plans', 'nibwp'); ?></a>
+            </div>
+        </div>
+    </div>
+    <?php
 }
 
 /**
@@ -215,6 +297,9 @@ function nibwp_admin_render_shell_open(string $current_page): void
             </header>
             <div class="nm-content">
     <?php
+    if ($current_page === 'nibwp') { // Dashboard only.
+        nibwp_admin_render_upsell_banner();
+    }
 }
 
 function nibwp_admin_render_shell_close(): void

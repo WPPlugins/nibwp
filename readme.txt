@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, claude, claude-code, ai
 Requires at least: 6.9
 Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,6 +168,10 @@ The master switch stops NIBWP from registering any abilities, so the site expose
 
 == Changelog ==
 
+= 1.0.1 =
+* Added a dismissible NIBWP Pro promo in the admin (Founder Lifetime Deal, Pro Skills, Workflows, AI Jobs, Figma Studio).
+* Admin UI polish: brighter styling and dark-mode refinements.
+
 = 1.0.0 =
 * First public release: self‑hosted MCP server for WordPress, built on the 6.9 Abilities API and the official `wordpress/mcp-adapter`.
 * Tested with Claude Desktop, Claude Code, Cursor, Windsurf and any MCP‑compatible client.
@@ -177,6 +181,9 @@ The master switch stops NIBWP from registering any abilities, so the site expose
 * Master on/off switch, per‑site key/value memory store, and allow‑listed filesystem read.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Admin UI update and NIBWP Pro promo.
 
 = 1.0.0 =
 First public release.
