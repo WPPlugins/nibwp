@@ -1,10 +1,10 @@
-=== NIBWP – WordPress MCP Server - Connect Claude, ChatGPT, Cursor & Any AI Agent via MCP ===
+=== NIBWP – Self-Hosted MCP Server - Connect Claude, ChatGPT, Cursor & Any AI Agent via MCP ===
 Contributors: nibwp
 Tags: mcp, claude, chatgpt, ai-assistant, mcp
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,14 @@ Once your MCP client is connected, NIBWP exposes these WordPress capabilities as
 * Use a per-site **key/value memory store** so the assistant can remember context across calls.
 * Perform allow-listed, read-only **filesystem and directory** lookups scoped to your WordPress install.
 
+= Also included free =
+
+* **Agent View** - a live window onto your own site: watch each page your assistant opens and each change it makes, with a running list of what was done. Anything that changes something stops for your approval.
+* **AI Jobs** - outcome-first maintenance from wp-admin: find broken links, run a security scan, check for updates, clean up the database. NIBWP plans the work, asks before changing anything, and reports back in plain English. Run on demand or on a daily or weekly schedule.
+* **NIBWP Design** - reads your site's own colors, fonts and spacing and decides how a page should look before anything is built, so what your assistant makes belongs to your brand.
+* **Audit Log** - every AI action recorded locally for review, debugging and client reporting.
+* **Status** - checks your connection end to end and says in plain words what is wrong and how to fix it.
+
 = Works with Claude, ChatGPT, Cursor & any MCP client =
 
 * **Claude Desktop** - add the MCP endpoint shown on the Connect screen and ask Claude to read, draft and update your posts, media, menus and memory store through conversation.
@@ -55,7 +63,7 @@ WordPress 6.9 shipped the **Abilities API** - the official mechanism for plugins
 
 = How it compares =
 
-Some WordPress MCP plugins route every request through their own cloud servers - your content leaves your site. Others bolt on a custom API-key system and a large proprietary tool set. NIBWP takes the opposite approach: **100% self-hosted** (no external relay), built on **WordPress core** (Abilities API + Application Passwords), with a focused, capability-checked ability set - **free, no account, no external calls**.
+Some WordPress MCP plugins route every request through their own cloud servers - your content leaves your site. Others bolt on a custom API-key system and a large proprietary tool set. NIBWP takes the opposite approach: **100% self-hosted** (no external relay), built on **WordPress core** (Abilities API + Application Passwords), with a focused, capability-checked ability set - **free and no account**. The MCP endpoint never sends your content anywhere; the few optional online features are listed under External services below.
 
 = NIBWP Pro =
 
@@ -64,13 +72,9 @@ The free plugin is fully functional on its own. **NIBWP Pro** - a paid upgrade a
 * **Integrations** - 66 plugin and theme integrations turn WooCommerce, ACF, the page builders, forms, SEO and LMS plugins into schema-typed MCP tools, so the agent calls a plugin's own API instead of guessing at meta keys.
 * **Pro Skills** - builder-aware skill packs that turn a screenshot, URL, HTML or Figma frame into a validated, on-system build.
 * **Workflows** - a structured playbook NIBWP injects as mandatory instructions: triggers, principles, ordered process steps, hard constraints, validation checks and a client-ready report. 18 default playbooks ship across nine categories (site building, SEO audits, content, WooCommerce setup, pre-launch checklists and more). Keep a workflow private to one site, share it across every site on your license, or publish it to the community Library. Define it once, run it on site one and site one hundred.
-* **AI Jobs** - outcome-first maintenance from inside wp-admin. Pick a job from the library or describe the outcome in plain English; NIBWP plans the work, asks for approval before it changes anything, and hands back a plain-English report card you can send to a client. Jobs available today: *find broken links* (crawls posts and pages and reports HTTP status codes), *security scan* (debug exposure, file editor, default admin users, HTTPS, outdated software), *check for updates*, and *clean up the database* (revisions, spam, orphaned data). Run them manually or on a daily or weekly schedule via WP-Cron - read-only jobs run straight through, while "ask first" jobs pause in the Approvals tab with a preview of exactly what they want to do.
-* **Agent View** - a browser tab showing the real, rendered pages of your site that a connected agent can open, read and drive, with a selector for every element. The agent clicks, fills fields, resizes the viewport to test responsive layouts, audits accessibility (contrast, alt text, labels, headings), reads console errors and manages blocks in the editor - while you watch. Anything that changes something stops for approval by default; read-only actions never do. The workspace is bound to the WordPress account that opened it and keeps the same permission scopes as every other ability, so the agent verifies visually instead of editing blind against database values.
 * **Figma** - pull a file, page, frame or node into the agent's working context, analyse its structure, detect which builder powers the site, and convert a frame or component into native WordPress output.
-* **NIBWP Design** - brand-aligned page generation on your own design tokens.
-* **Audit Log, Status & User Access** - a full log of every AI action for security review, debugging and client reporting; connection diagnostics; and per-user control over who can drive the agent.
+* **User Access** - choose exactly which administrators can see and use NIBWP.
 * **Safety controls** - read-only safe mode, per-action permissions, force-draft, rate limits, sandboxed PHP and file operations, and granular permissions across 15+ AI clients.
-* **CLI** - connect a site with one command, then repeat the same steps across every site in your portfolio.
 
 = Pro Skills - design in, validated build out =
 
@@ -136,7 +140,7 @@ No. NIBWP uses WordPress core **Application Passwords** for authentication. You 
 
 = Does NIBWP require Node.js, a proxy or a cloud service? =
 
-No. NIBWP is pure PHP and runs inside your existing WordPress install on any standard host. There is no Node.js requirement, no cloud relay, and no external service dependency.
+No. NIBWP is pure PHP and runs inside your existing WordPress install on any standard host. There is no Node.js requirement, no cloud relay, and no external service is required.
 
 = How do I connect Claude Desktop or Claude Code? =
 
@@ -172,11 +176,11 @@ A Workflow is a structured playbook NIBWP injects into the agent as mandatory in
 
 = What are AI Jobs? =
 
-AI Jobs run real site maintenance from inside wp-admin: you state the outcome, NIBWP plans the work, asks for approval before changing anything, and returns a plain-English report. Broken-link crawls, security scans, update checks and database cleanup are available today, on a manual, daily or weekly schedule. AI Jobs are part of NIBWP Pro.
+AI Jobs run real site maintenance from inside wp-admin: you state the outcome, NIBWP plans the work, asks for approval before changing anything, and returns a plain-English report. Broken-link crawls, security scans, update checks and database cleanup are available today, on a manual, daily or weekly schedule. AI Jobs are included in the free plugin.
 
 = What is Agent View? =
 
-Agent View is a browser workspace where an agent opens and drives the real, rendered pages of your site while you watch - clicking elements, filling fields, resizing the viewport, auditing accessibility and reading console errors, with a selector for every element. Every change stops for approval by default. It is part of NIBWP Pro.
+Agent View is a browser workspace where an agent opens and drives the real, rendered pages of your site while you watch - clicking elements, filling fields, resizing the viewport, auditing accessibility and reading console errors, with a selector for every element. Every change stops for approval by default. It is included in the free plugin.
 
 = Will it slow down my site? =
 
@@ -194,6 +198,24 @@ Yes, per site. Activate it on each subsite; every site gets its own endpoint, cr
 
 The master switch stops NIBWP from registering any abilities, so the site exposes nothing over MCP until you turn it back on. Existing Application Passwords are left untouched.
 
+= Where do I add a license key? =
+
+This plugin has no license screen and nothing in it needs a key. NIBWP Pro and the skill add-ons are separate plugins from nibwp.com, installed and licensed on their own.
+
+== External services ==
+
+The MCP server itself never sends your site content anywhere. A few optional features talk to services run by NIBWP, and only when you use them.
+
+**NIBWP affiliate program (nibwp.com)** - shows the current affiliate terms and lets you apply.
+
+* When: the current offer is fetched when you open the Affiliate Program page; no site data is sent. Your application is sent only when you submit the form and tick the consent box.
+* Data sent with an application: the name, email and promotion details you enter, your site address, and the plugin version.
+* Provided by NIBWP: [Terms](https://nibwp.com/terms/), [Privacy Policy](https://nibwp.com/privacy/).
+
+**AI client sign-in metadata** - when an AI client signs in with a client ID that is a web address, NIBWP fetches that address to read the client's published name and redirect addresses, as the MCP sign-in standard requires. No site data is sent. The address belongs to the AI client you are connecting, and its own terms and privacy policy apply.
+
+**Addresses you or your assistant choose** - the broken-links job requests the links found in your own content, and media abilities download files from addresses your assistant is asked to import. Nothing is sent beyond a normal request for that address.
+
 == Screenshots ==
 
 1. The NIBWP Connect screen - enable AI Abilities, generate an Application Password, and copy the ready-made connection prompt.
@@ -202,6 +224,47 @@ The master switch stops NIBWP from registering any abilities, so the site expose
 4. Claude Code wired to NIBWP as a remote MCP server during an agentic build.
 
 == Changelog ==
+
+= 1.2 =
+* Etch builds use the Automatic.css tokens your site actually defines, and reusable components save as real Etch components.
+* A repair tool brings Etch pages built with earlier versions up to date.
+* Design direction fits a single section into the page it joins and keeps one consistent look across pages.
+* Agents can check what they built: page reads include layout and styles.
+* Upload a local image straight into the Media Library, with alt text.
+* New in Settings: a switch for update emails, off until you turn it on.
+
+= 1.2.9 =
+* Ask in your own words and NIBWP reaches for the right builder skill.
+* Signing in from ChatGPT and Claude works on more hosting setups, including behind a proxy or CDN.
+* Text with special characters stays exactly as written, everywhere it is saved.
+
+= 1.2.8 =
+* Signing in from AI clients works on many more hosts, including behind Cloudflare.
+* Where a host blocks sign-in, the Connect page says exactly what to ask your host.
+* One-click fix on the Status page when your server drops sign-in credentials (Apache and LiteSpeed).
+
+= 1.2.4 - 1.2.7 =
+* The Connect page is a guided flow: turn on abilities, pick your tool, choose how to connect, connect.
+* Sign in or use an application password - both offered, with the one your tool supports marked.
+* Agent View can take screenshots and hover, and no longer needs a browser tab kept open.
+* Automatic.css variables and classes are read on every install.
+
+= 1.2.0 - 1.2.3 =
+* New: Agent View - watch your assistant work on your own site.
+* New: NIBWP Design - pages built on your site's own colors, fonts and spacing.
+* New: Status - find out why a connection won't work, in plain words.
+* New: sign in instead of copying passwords, with an approval screen that lists exactly what you allow.
+* New: Affiliate Program page.
+
+= 1.1.0 - 1.1.9 =
+* New: AI Jobs - broken links, security scan, update checks and database cleanup, planned and approved before anything changes.
+* New: clearer guidance when Application Passwords are disabled.
+* Lighter admin with per-page stylesheets and an in-context documentation helper.
+
+= 1.0.3 - 1.0.10 =
+* New: Claude Desktop one-click bundle download on the Connect page.
+* Integrations grid orders active integrations first, with bulk activate and deactivate.
+* Stability and admin polish.
 
 = 1.0.2 =
 * Documented the full NIBWP Pro feature set: Integrations, Pro Skills, Workflows, AI Jobs, Agent View, Figma, Audit Log and CLI.
@@ -222,6 +285,12 @@ The master switch stops NIBWP from registering any abilities, so the site expose
 * Master on/off switch, per-site key/value memory store, and allow-listed filesystem read.
 
 == Upgrade Notice ==
+
+= 1.2 =
+Etch builds on your real Automatic.css tokens, and a repair tool for pages built with earlier versions.
+
+= 1.2.9 =
+Agent View, AI Jobs, NIBWP Design, Audit Log and Status are now part of the free plugin, plus sign-in that works on more hosts.
 
 = 1.0.2 =
 Full documentation of every NIBWP Pro module and integration. No functional changes.

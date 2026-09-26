@@ -130,11 +130,11 @@ function nibwp_memory_store(array $input): array|WP_Error
     $tags = $input['tags'] ?? [];
 
     if ($key === '' || strlen($key) > 100) {
-        return new WP_Error('invalid_key', __('Key must be between 1 and 100 characters.', 'nibwp'));
+        return new WP_Error('invalid_key', 'Key must be between 1 and 100 characters.');
     }
 
     if ($value === '' || strlen($value) > 10000) {
-        return new WP_Error('invalid_value', __('Value must be between 1 and 10,000 characters.', 'nibwp'));
+        return new WP_Error('invalid_value', 'Value must be between 1 and 10,000 characters.');
     }
 
     if (!is_array($tags)) {
@@ -162,7 +162,7 @@ function nibwp_memory_store(array $input): array|WP_Error
         if (count($memories) >= 100) {
             return new WP_Error(
                 'memory_limit_reached',
-                __('Memory store is full (100 entries). Delete some entries before adding new ones.', 'nibwp'),
+                'Memory store is full (100 entries). Delete some entries before adding new ones.',
             );
         }
 
@@ -376,7 +376,7 @@ function nibwp_memory_delete(array $input): array|WP_Error
     if (($key === null || $key === '') && !$clear_all) {
         return new WP_Error(
             'missing_parameter',
-            __('Provide either a "key" to delete a specific entry or set "clear_all" to true.', 'nibwp'),
+            'Provide either a "key" to delete a specific entry or set "clear_all" to true.',
         );
     }
 
@@ -396,8 +396,7 @@ function nibwp_memory_delete(array $input): array|WP_Error
     if ($index === null) {
         return new WP_Error(
             'not_found',
-            /* translators: %s: the memory entry key that was not found. */
-            sprintf(__('No memory entry found with key "%s".', 'nibwp'), $key),
+            sprintf('No memory entry found with key "%s".', $key),
         );
     }
 

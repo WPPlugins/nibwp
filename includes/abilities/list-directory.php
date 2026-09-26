@@ -114,13 +114,11 @@ function nibwp_list_directory(array $input = [])
     }
 
     if (!is_dir($resolved)) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('not_a_directory', sprintf(__('Path is not a directory: %s', 'nibwp'), $resolved));
+        return new WP_Error('not_a_directory', sprintf('Path is not a directory: %s', $resolved));
     }
 
     if (!is_readable($resolved)) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('not_readable', sprintf(__('Directory is not readable: %s', 'nibwp'), $resolved));
+        return new WP_Error('not_readable', sprintf('Directory is not readable: %s', $resolved));
     }
 
     $all_entries = $recursive
@@ -193,8 +191,7 @@ function nibwp_collect_flat_entries($resolved, $pattern, $include_hidden)
 {
     $dir_handle = opendir($resolved);
     if ($dir_handle === false) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('open_failed', sprintf(__('Could not open directory: %s', 'nibwp'), $resolved));
+        return new WP_Error('open_failed', sprintf('Could not open directory: %s', $resolved));
     }
 
     $entries = [];

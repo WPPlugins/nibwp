@@ -90,9 +90,9 @@ class ToolInputSchema extends AbstractDataTransferObject
             $result['$schema'] = $this->schema;
         }
         $result['type'] = $this->type;
-        $result['properties'] = !empty($this->properties)
-            ? $this->properties
-            : new \stdClass();
+        if ($this->properties !== null) {
+            $result['properties'] = $this->properties;
+        }
         if ($this->required !== null) {
             $result['required'] = $this->required;
         }

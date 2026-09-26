@@ -1,3 +1,0 @@
-/* Constrain the NIBWP top-level admin-menu icon to 20x20. Loaded on every
-   admin page because the menu is global. */
-#adminmenu .toplevel_page_nibwp .wp-menu-image img{width:20px;height:20px;padding:7px 0;}

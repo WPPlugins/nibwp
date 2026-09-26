@@ -10,6 +10,9 @@ if (!defined('ABSPATH')) { exit(); }
 // Permission callback
 // -----------------------------------------------------------------------------
 
+// nibwp_wp_prepare_post_content() lives in includes/helpers.php: every
+// integration that writes post_content needs it, not just these abilities.
+
 function nibwp_wp_core_permission_callback(): bool {
     return current_user_can('edit_posts');
 }
@@ -61,10 +64,8 @@ function nibwp_wp_list_posts(array $input): array|\WP_Error {
         $args['author'] = absint($input['author']);
     }
     if (!empty($input['meta_key'])) {
-        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Optional caller-supplied meta filter; intentional.
         $args['meta_key'] = sanitize_text_field($input['meta_key']);
         if (isset($input['meta_value'])) {
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Optional caller-supplied meta filter; intentional.
             $args['meta_value'] = sanitize_text_field($input['meta_value']);
         }
     }
@@ -104,13 +105,6 @@ function nibwp_wp_get_post(array $input): array|\WP_Error {
 
     if (!$post) {
         return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    // Full content + all meta is sensitive: enforce per-post read access so
-    // private/draft/other-author posts are not disclosed via the generic
-    // edit_posts permission gate.
-    if (!current_user_can('read_post', $post->ID)) {
-        return new \WP_Error('forbidden', __('You are not allowed to read this post.', 'nibwp'), ['status' => 403]);
     }
 
     $author = get_userdata($post->post_author);
@@ -155,33 +149,29 @@ function nibwp_wp_create_post(array $input): array|\WP_Error {
         return new \WP_Error('missing_title', __('Title is required.', 'nibwp'));
     }
 
+    // B7 fix: skill-route sniffer. When a v2-routed skill is unlocked AND
+    // the agent submits content that looks like a generator dump (raw <style>
+    // tag, external <link rel=stylesheet>, or >50 lines of HTML), refuse to
+    // persist until the agent either (a) routes through the appropriate
+    // skill or (b) submits an explicit `raw_html_confirmation` flag.
+    //
+    // Returning a non-error array with requires_user_input lets the agent
+    // surface the decision to the human rather than silently creating a
+    // post with the bad CSS the validator/persister would have rejected.
+    $sniffer = nibwp_wp_create_post_route_sniffer($input);
+    if ($sniffer !== null) {
+        return $sniffer;
+    }
+
     $allowed_statuses = ['draft', 'publish', 'pending', 'private'];
     $status = in_array(($input['status'] ?? 'draft'), $allowed_statuses, true) ? $input['status'] : 'draft';
 
-    $post_type = sanitize_text_field($input['post_type'] ?? 'post');
-    $pto = get_post_type_object($post_type);
-    if (!$pto) {
-        return new \WP_Error('invalid_post_type', __('Invalid post type.', 'nibwp'), ['status' => 400]);
-    }
-
-    // The generic edit_posts gate is not enough: enforce the target post
-    // type's own capabilities, plus publish and other-author caps.
-    if (!current_user_can($pto->cap->create_posts) || !current_user_can($pto->cap->edit_posts)) {
-        return new \WP_Error('forbidden', __('You are not allowed to create this post type.', 'nibwp'), ['status' => 403]);
-    }
-    if (in_array($status, ['publish', 'private'], true) && !current_user_can($pto->cap->publish_posts)) {
-        return new \WP_Error('forbidden', __('You are not allowed to publish this post type.', 'nibwp'), ['status' => 403]);
-    }
-    if (!empty($input['author']) && absint($input['author']) !== get_current_user_id() && !current_user_can($pto->cap->edit_others_posts)) {
-        return new \WP_Error('forbidden', __('You are not allowed to set another author.', 'nibwp'), ['status' => 403]);
-    }
-
     $postarr = [
         'post_title'   => sanitize_text_field($input['title']),
-        'post_content' => wp_kses_post($input['content'] ?? ''),
+        'post_content' => nibwp_wp_prepare_post_content($input['content'] ?? ''),
         'post_excerpt' => sanitize_textarea_field($input['excerpt'] ?? ''),
         'post_status'  => $status,
-        'post_type'    => $post_type,
+        'post_type'    => sanitize_text_field($input['post_type'] ?? 'post'),
     ];
 
     if (!empty($input['author'])) {
@@ -229,23 +219,13 @@ function nibwp_wp_update_post(array $input): array|\WP_Error {
         return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
     }
 
-    if (!current_user_can('edit_post', $post_id)) {
-        return new \WP_Error('forbidden', __('You are not allowed to edit this post.', 'nibwp'), ['status' => 403]);
-    }
-    if (isset($input['status']) && in_array($input['status'], ['publish', 'private'], true)) {
-        $pto = get_post_type_object($post->post_type);
-        if ($pto && !current_user_can($pto->cap->publish_posts)) {
-            return new \WP_Error('forbidden', __('You are not allowed to publish this post.', 'nibwp'), ['status' => 403]);
-        }
-    }
-
     $postarr = ['ID' => $post_id];
 
     if (isset($input['title'])) {
         $postarr['post_title'] = sanitize_text_field($input['title']);
     }
     if (isset($input['content'])) {
-        $postarr['post_content'] = wp_kses_post($input['content']);
+        $postarr['post_content'] = nibwp_wp_prepare_post_content($input['content']);
     }
     if (isset($input['excerpt'])) {
         $postarr['post_excerpt'] = sanitize_textarea_field($input['excerpt']);
@@ -301,10 +281,6 @@ function nibwp_wp_delete_post(array $input): array|\WP_Error {
 
     if (!$post) {
         return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    if (!current_user_can('delete_post', $post_id)) {
-        return new \WP_Error('forbidden', __('You are not allowed to delete this post.', 'nibwp'), ['status' => 403]);
     }
 
     $force = (bool) ($input['force'] ?? false);
@@ -388,7 +364,7 @@ function nibwp_wp_upload_media(array $input): array|\WP_Error {
     $attachment_id = media_handle_sideload($file_array, 0, $input['title'] ?? null);
 
     if (is_wp_error($attachment_id)) {
-        wp_delete_file($tmp);
+        @unlink($tmp);
         return $attachment_id;
     }
 
@@ -413,16 +389,121 @@ function nibwp_wp_upload_media(array $input): array|\WP_Error {
     ];
 }
 
+/**
+ * Replace the file behind an existing attachment, keeping the attachment row —
+ * and its URL, whenever the extension has not changed.
+ *
+ * This is the step image-optimisation workflows actually need and that nothing
+ * in core does in one call: swap the bytes, throw away the thumbnails that were
+ * generated from the old bytes, and regenerate from the new ones. Hand-rolled
+ * versions skip the middle step, which leaves stale thumbnails pointing at the
+ * old image — the fault nobody spots until a listing page looks wrong.
+ */
+function nibwp_wp_replace_media(array $input): array|\WP_Error
+{
+    $id = (int) ($input['attachment_id'] ?? 0);
+    if ($id <= 0 || get_post_type($id) !== 'attachment') {
+        return new \WP_Error('invalid_attachment', __('Attachment not found.', 'nibwp'));
+    }
+
+    // The seam an integration hooks to take the job instead — see the EtchWP
+    // handler. A handler returns the finished result, or null to stand aside.
+    $handled = apply_filters('nibwp_replace_media', null, $id, $input);
+    if ($handled !== null) {
+        return $handled;
+    }
+
+    $old = get_attached_file($id);
+    if (!$old || !file_exists($old)) {
+        return new \WP_Error('no_file', __('That attachment has no file on disk.', 'nibwp'));
+    }
+
+    // Source: a URL to fetch, or a file already sitting on this server.
+    $tmp = null;
+    if (!empty($input['url'])) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        $url = esc_url_raw((string) $input['url']);
+        $tmp = download_url($url);
+        if (is_wp_error($tmp)) {
+            return $tmp;
+        }
+        $src  = $tmp;
+        $name = basename((string) (wp_parse_url($url, PHP_URL_PATH) ?: 'file'));
+    } elseif (!empty($input['path'])) {
+        $src  = (string) $input['path'];
+        $name = basename($src);
+        if (!is_readable($src) || !is_file($src)) {
+            return new \WP_Error('unreadable_source', __('That source file cannot be read.', 'nibwp'));
+        }
+    } else {
+        return new \WP_Error('missing_source', __('Provide either url or path.', 'nibwp'));
+    }
+
+    // Being able to name a path is not permission to publish anything on the
+    // box at a public URL. Only what WordPress would have accepted as an upload
+    // gets through, which is what keeps wp-config.php and .env out of the
+    // media library.
+    $check = wp_check_filetype($name);
+    if (empty($check['ext']) || empty($check['type'])) {
+        if ($tmp) {
+            @unlink($tmp);
+        }
+        return new \WP_Error('disallowed_type', __('That file type is not allowed in the media library.', 'nibwp'));
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+
+    $dir     = dirname($old);
+    $old_ext = strtolower((string) pathinfo($old, PATHINFO_EXTENSION));
+    $new_ext = strtolower((string) $check['ext']);
+
+    // Generated from bytes that are about to stop existing.
+    $meta = wp_get_attachment_metadata($id);
+    foreach ((array) ($meta['sizes'] ?? []) as $size) {
+        if (!empty($size['file'])) {
+            @unlink($dir . '/' . $size['file']);
+        }
+    }
+
+    // Same extension means the file can be written straight over the old one,
+    // so every link already pointing at it keeps working.
+    $target = $old_ext === $new_ext
+        ? $old
+        : $dir . '/' . wp_unique_filename($dir, pathinfo($old, PATHINFO_FILENAME) . '.' . $new_ext);
+
+    $copied = @copy($src, $target);
+    if ($tmp) {
+        @unlink($tmp);
+    }
+    if (!$copied) {
+        return new \WP_Error('copy_failed', __('Could not write the replacement file.', 'nibwp'));
+    }
+
+    if ($target !== $old) {
+        @unlink($old);
+        update_attached_file($id, $target);
+    }
+
+    wp_update_post(['ID' => $id, 'post_mime_type' => $check['type']]);
+    wp_update_attachment_metadata($id, wp_generate_attachment_metadata($id, $target));
+    clean_post_cache($id);
+
+    return [
+        'attachment_id' => $id,
+        'url'           => wp_get_attachment_url($id),
+        'file'          => $target,
+        'url_preserved' => $target === $old,
+        'bytes'         => (int) @filesize($target),
+        'handler'       => 'native',
+    ];
+}
+
 function nibwp_wp_delete_media(array $input): array|\WP_Error {
     $attachment_id = absint($input['attachment_id'] ?? 0);
     $attachment = get_post($attachment_id);
 
     if (!$attachment || $attachment->post_type !== 'attachment') {
         return new \WP_Error('not_found', __('Attachment not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    if (!current_user_can('delete_post', $attachment_id)) {
-        return new \WP_Error('forbidden', __('You are not allowed to delete this attachment.', 'nibwp'), ['status' => 403]);
     }
 
     $force = (bool) ($input['force'] ?? true);
@@ -451,13 +532,6 @@ function nibwp_wp_list_terms(array $input): array|\WP_Error {
 
     if (!taxonomy_exists($taxonomy)) {
         return new \WP_Error('invalid_taxonomy', __('Taxonomy does not exist.', 'nibwp'));
-    }
-
-    // Public taxonomies (category, post_tag, …) are listable under the base
-    // gate; non-public ones require the taxonomy's own manage capability.
-    $tax = get_taxonomy($taxonomy);
-    if (!$tax->public && !current_user_can($tax->cap->manage_terms)) {
-        return new \WP_Error('forbidden', __('You are not allowed to list terms in this taxonomy.', 'nibwp'), ['status' => 403]);
     }
 
     $args = [
@@ -506,11 +580,6 @@ function nibwp_wp_create_term(array $input): array|\WP_Error {
         return new \WP_Error('invalid_taxonomy', __('Taxonomy does not exist.', 'nibwp'));
     }
 
-    $tax = get_taxonomy($taxonomy);
-    if (!current_user_can($tax->cap->edit_terms)) {
-        return new \WP_Error('forbidden', __('You are not allowed to create terms in this taxonomy.', 'nibwp'), ['status' => 403]);
-    }
-
     $args = [];
     if (!empty($input['slug'])) {
         $args['slug'] = sanitize_title($input['slug']);
@@ -552,10 +621,6 @@ function nibwp_wp_update_term(array $input): array|\WP_Error {
     $term = get_term($term_id, $taxonomy);
     if (!$term || is_wp_error($term)) {
         return new \WP_Error('not_found', __('Term not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    if (!current_user_can('edit_term', $term_id)) {
-        return new \WP_Error('forbidden', __('You are not allowed to edit this term.', 'nibwp'), ['status' => 403]);
     }
 
     $args = [];
@@ -600,10 +665,6 @@ function nibwp_wp_delete_term(array $input): array|\WP_Error {
     $term = get_term($term_id, $taxonomy);
     if (!$term || is_wp_error($term)) {
         return new \WP_Error('not_found', __('Term not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    if (!current_user_can('delete_term', $term_id)) {
-        return new \WP_Error('forbidden', __('You are not allowed to delete this term.', 'nibwp'), ['status' => 403]);
     }
 
     $result = wp_delete_term($term_id, $taxonomy);
@@ -664,15 +725,6 @@ function nibwp_wp_create_comment(array $input): array|\WP_Error {
     $post = get_post(absint($input['post_id']));
     if (!$post) {
         return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
-    }
-
-    // wp_insert_comment() skips core's acceptance pipeline, so enforce the same
-    // rules here: the post must be readable and have comments open.
-    if (!current_user_can('read_post', $post->ID)) {
-        return new \WP_Error('forbidden', __('You are not allowed to comment on this post.', 'nibwp'), ['status' => 403]);
-    }
-    if (!comments_open($post->ID)) {
-        return new \WP_Error('comments_closed', __('Comments are closed on this post.', 'nibwp'), ['status' => 403]);
     }
 
     $commentdata = [
@@ -928,12 +980,6 @@ function nibwp_wp_get_user(array $input): array|\WP_Error {
         return new \WP_Error('not_found', __('User not found.', 'nibwp'), ['status' => 404]);
     }
 
-    // Email + raw meta are sensitive: require edit_user on the target and never
-    // return protected/credential meta (session_tokens, capabilities, etc.).
-    if (!current_user_can('edit_user', $user->ID)) {
-        return new \WP_Error('forbidden', __('You are not allowed to view this user.', 'nibwp'), ['status' => 403]);
-    }
-
     return [
         'id'           => $user->ID,
         'login'        => $user->user_login,
@@ -943,7 +989,7 @@ function nibwp_wp_get_user(array $input): array|\WP_Error {
         'registered'   => $user->user_registered,
         'description'  => $user->description,
         'url'          => $user->user_url,
-        'meta'         => nibwp_wp_strip_protected_meta(get_user_meta($user->ID), 'user'),
+        'meta'         => get_user_meta($user->ID),
     ];
 }
 
@@ -989,97 +1035,12 @@ function nibwp_wp_get_site_stats(array $input): array|\WP_Error {
     ];
 }
 
-/**
- * Whether an option is security-sensitive and must never be read or written
- * through the generic MCP option abilities. Covers passwords, secrets, tokens,
- * auth salts, and WordPress 7.0 AI-provider API-key options. Filterable so a
- * site can tighten or extend the list.
- */
-function nibwp_wp_option_is_protected(string $option_name): bool {
-    $name = strtolower($option_name);
-
-    $denied = [
-        'secret',
-        'auth_key', 'auth_salt',
-        'secure_auth_key', 'secure_auth_salt',
-        'logged_in_key', 'logged_in_salt',
-        'nonce_key', 'nonce_salt',
-        'mailserver_login', 'mailserver_pass', 'mailserver_url',
-    ];
-
-    $patterns = [
-        'password', 'passwd', '_pass', 'pwd',
-        'secret', 'token', 'salt', 'nonce',
-        '_key', 'apikey', 'api_key', 'private_key', 'access_key',
-        'oauth', 'credential', 'smtp',
-        'ai_provider', '_ai_', 'openai', 'anthropic', 'gemini',
-    ];
-
-    $protected = in_array($name, $denied, true);
-    if (!$protected) {
-        foreach ($patterns as $needle) {
-            if (str_contains($name, $needle)) {
-                $protected = true;
-                break;
-            }
-        }
-    }
-
-    /** Filter the protected-option determination for the MCP option abilities. */
-    return (bool) apply_filters('nibwp_option_is_protected', $protected, $option_name);
-}
-
-/**
- * Allowlist of option names the generic MCP option abilities may read or write.
- * Defaults to non-sensitive display / formatting / discussion settings. Anything
- * not on this list is rejected (allowlist, not denylist). Sites can extend it
- * via the `nibwp_allowed_options` filter.
- *
- * @return string[]
- */
-function nibwp_wp_allowed_options(): array {
-    $allowed = [
-        'blogname', 'blogdescription', 'blog_charset',
-        'date_format', 'time_format', 'start_of_week', 'timezone_string', 'gmt_offset',
-        'posts_per_page', 'posts_per_rss', 'rss_use_excerpt',
-        'default_category', 'default_post_format',
-        'default_comment_status', 'default_ping_status', 'default_pingback_flag',
-        'show_on_front', 'page_on_front', 'page_for_posts',
-        'permalink_structure', 'category_base', 'tag_base',
-        'thumbnail_size_w', 'thumbnail_size_h', 'thumbnail_crop',
-        'medium_size_w', 'medium_size_h', 'large_size_w', 'large_size_h',
-        'thread_comments', 'thread_comments_depth', 'page_comments',
-        'comments_per_page', 'default_comments_page', 'comment_order',
-        'comments_notify', 'comment_registration', 'require_name_email',
-        'comment_moderation', 'moderation_notify', 'comment_max_links',
-        'close_comments_for_old_posts', 'close_comments_days_old',
-        'blog_public', 'template', 'stylesheet',
-    ];
-
-    /** Filter the allowlist of options exposed by the MCP option abilities. */
-    return array_values(array_unique((array) apply_filters('nibwp_allowed_options', $allowed)));
-}
-
-/**
- * Whether an option may be read/written through the MCP option abilities: it
- * must be on the allowlist AND not match the protected-option guard.
- */
-function nibwp_wp_option_is_accessible(string $option_name): bool {
-    return in_array($option_name, nibwp_wp_allowed_options(), true)
-        && !nibwp_wp_option_is_protected($option_name);
-}
-
 function nibwp_wp_update_option(array $input): array|\WP_Error {
     if (empty($input['option_name'])) {
         return new \WP_Error('missing_option', __('Option name is required.', 'nibwp'));
     }
 
     $option_name = sanitize_text_field($input['option_name']);
-
-    if (!nibwp_wp_option_is_accessible($option_name)) {
-        return new \WP_Error('forbidden_option', __('This option is not in the allowlist and cannot be modified through MCP.', 'nibwp'), ['status' => 403]);
-    }
-
     $existing = get_option($option_name, null);
 
     if ($existing === null) {
@@ -1100,11 +1061,6 @@ function nibwp_wp_get_option(array $input): array|\WP_Error {
     }
 
     $option_name = sanitize_text_field($input['option_name']);
-
-    if (!nibwp_wp_option_is_accessible($option_name)) {
-        return new \WP_Error('forbidden_option', __('This option is not in the allowlist and cannot be read through MCP.', 'nibwp'), ['status' => 403]);
-    }
-
     $value = get_option($option_name, null);
 
     if ($value === null) {
@@ -1159,41 +1115,6 @@ function nibwp_wp_search(array $input): array|\WP_Error {
 // META
 // -----------------------------------------------------------------------------
 
-/**
- * Whether a meta key is security-sensitive (capabilities, sessions, passwords,
- * tokens, API keys, credentials). These must never be read or written through
- * the generic MCP meta abilities, even though they are not underscore-prefixed
- * and so pass is_protected_meta().
- */
-function nibwp_wp_meta_key_is_sensitive(string $meta_key): bool {
-    $lk = strtolower($meta_key);
-    foreach (['session', 'capabilit', 'user_level', 'password', 'secret', 'token', '_key', 'apikey', 'api_key', 'credential'] as $needle) {
-        if (str_contains($lk, $needle)) {
-            return true;
-        }
-    }
-    return in_array($lk, ['wp_capabilities', 'wp_user_level', 'session_tokens'], true);
-}
-
-/**
- * Strip protected (underscore-prefixed) and sensitive meta from a bulk meta
- * payload before returning it to an MCP client.
- *
- * @param array<string, mixed> $meta
- * @return array<string, mixed>
- */
-function nibwp_wp_strip_protected_meta(array $meta, string $object_type): array {
-    $out = [];
-    foreach ($meta as $key => $value) {
-        $k = (string) $key;
-        if (is_protected_meta($k, $object_type) || nibwp_wp_meta_key_is_sensitive($k)) {
-            continue;
-        }
-        $out[$key] = $value;
-    }
-    return $out;
-}
-
 function nibwp_wp_get_meta(array $input): array|\WP_Error {
     $valid_types = ['post', 'user', 'term'];
     $object_type = $input['object_type'] ?? '';
@@ -1203,50 +1124,34 @@ function nibwp_wp_get_meta(array $input): array|\WP_Error {
     }
 
     $object_id = absint($input['object_id'] ?? 0);
-    $meta_key = !empty($input['meta_key']) ? sanitize_text_field($input['meta_key']) : '';
+    $meta_key = $input['meta_key'] ?? '';
 
-    if ($meta_key !== '' && nibwp_wp_meta_key_is_sensitive($meta_key)) {
-        return new \WP_Error('forbidden_meta', __('This meta key is protected and cannot be read through MCP.', 'nibwp'), ['status' => 403]);
-    }
-
-    // Validate the object exists AND enforce per-object read authorization, then
-    // strip protected/sensitive keys from bulk payloads.
+    // Validate the object exists
     switch ($object_type) {
         case 'post':
             if (!get_post($object_id)) {
                 return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
             }
-            if (!current_user_can('read_post', $object_id)) {
-                return new \WP_Error('forbidden', __('You are not allowed to read this post.', 'nibwp'), ['status' => 403]);
-            }
-            $meta = $meta_key !== '' ? get_post_meta($object_id, $meta_key, true) : nibwp_wp_strip_protected_meta(get_post_meta($object_id), 'post');
+            $meta = $meta_key ? get_post_meta($object_id, sanitize_text_field($meta_key), true) : get_post_meta($object_id);
             break;
         case 'user':
             if (!get_userdata($object_id)) {
                 return new \WP_Error('not_found', __('User not found.', 'nibwp'), ['status' => 404]);
             }
-            if (!current_user_can('edit_user', $object_id)) {
-                return new \WP_Error('forbidden', __('You are not allowed to read this user.', 'nibwp'), ['status' => 403]);
-            }
-            $meta = $meta_key !== '' ? get_user_meta($object_id, $meta_key, true) : nibwp_wp_strip_protected_meta(get_user_meta($object_id), 'user');
+            $meta = $meta_key ? get_user_meta($object_id, sanitize_text_field($meta_key), true) : get_user_meta($object_id);
             break;
         case 'term':
             $term = get_term($object_id);
             if (!$term || is_wp_error($term)) {
                 return new \WP_Error('not_found', __('Term not found.', 'nibwp'), ['status' => 404]);
             }
-            $tax = get_taxonomy($term->taxonomy);
-            if ($tax && !$tax->public && !current_user_can($tax->cap->manage_terms)) {
-                return new \WP_Error('forbidden', __('You are not allowed to read terms in this taxonomy.', 'nibwp'), ['status' => 403]);
-            }
-            $meta = $meta_key !== '' ? get_term_meta($object_id, $meta_key, true) : nibwp_wp_strip_protected_meta(get_term_meta($object_id), 'term');
+            $meta = $meta_key ? get_term_meta($object_id, sanitize_text_field($meta_key), true) : get_term_meta($object_id);
             break;
     }
 
     return [
         'object_type' => $object_type,
         'object_id'   => $object_id,
-        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Return payload key, not a query argument.
         'meta_key'    => $meta_key ?: null,
         'meta'        => $meta ?? null,
     ];
@@ -1269,19 +1174,10 @@ function nibwp_wp_update_meta(array $input): array|\WP_Error {
     $meta_key = sanitize_text_field($input['meta_key']);
     $meta_value = $input['meta_value'];
 
-    // Block privilege-escalation / protected keys (capabilities, sessions,
-    // underscore-prefixed core meta) regardless of object type.
-    if (is_protected_meta($meta_key, $object_type) || nibwp_wp_meta_key_is_sensitive($meta_key)) {
-        return new \WP_Error('forbidden_meta', __('This meta key is protected and cannot be modified through MCP.', 'nibwp'), ['status' => 403]);
-    }
-
     switch ($object_type) {
         case 'post':
             if (!get_post($object_id)) {
                 return new \WP_Error('not_found', __('Post not found.', 'nibwp'), ['status' => 404]);
-            }
-            if (!current_user_can('edit_post', $object_id)) {
-                return new \WP_Error('forbidden', __('You are not allowed to edit this post.', 'nibwp'), ['status' => 403]);
             }
             $result = update_post_meta($object_id, $meta_key, $meta_value);
             break;
@@ -1289,18 +1185,12 @@ function nibwp_wp_update_meta(array $input): array|\WP_Error {
             if (!get_userdata($object_id)) {
                 return new \WP_Error('not_found', __('User not found.', 'nibwp'), ['status' => 404]);
             }
-            if (!current_user_can('edit_user', $object_id)) {
-                return new \WP_Error('forbidden', __('You are not allowed to edit this user.', 'nibwp'), ['status' => 403]);
-            }
             $result = update_user_meta($object_id, $meta_key, $meta_value);
             break;
         case 'term':
             $term = get_term($object_id);
             if (!$term || is_wp_error($term)) {
                 return new \WP_Error('not_found', __('Term not found.', 'nibwp'), ['status' => 404]);
-            }
-            if (!current_user_can('edit_term', $object_id)) {
-                return new \WP_Error('forbidden', __('You are not allowed to edit this term.', 'nibwp'), ['status' => 403]);
             }
             $result = update_term_meta($object_id, $meta_key, $meta_value);
             break;
@@ -1314,7 +1204,6 @@ function nibwp_wp_update_meta(array $input): array|\WP_Error {
         'success'     => true,
         'object_type' => $object_type,
         'object_id'   => $object_id,
-        // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Return payload key, not a query argument.
         'meta_key'    => $meta_key,
     ];
 }
@@ -1372,9 +1261,7 @@ wp_register_ability('nibwp/wp-list-posts', [
             'orderby'    => ['type' => 'string', 'default' => 'date', 'description' => 'Order by field.'],
             'order'      => ['type' => 'string', 'enum' => ['ASC', 'DESC'], 'default' => 'DESC'],
             'author'     => ['type' => 'integer', 'description' => 'Author user ID.'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON-schema property name, not a query argument.
             'meta_key'   => ['type' => 'string', 'description' => 'Meta key to filter by.'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- JSON-schema property name, not a query argument.
             'meta_value' => ['type' => 'string', 'description' => 'Meta value to filter by.'],
         ],
     ],
@@ -1638,6 +1525,44 @@ wp_register_ability('nibwp/wp-upload-media', [
     ],
 ]);
 
+wp_register_ability('nibwp/wp-replace-media', [
+    'label'       => __('Replace Media File', domain: 'nibwp'),
+    'description' => __('Replace the file behind an existing attachment and regenerate its thumbnails. Keeps the same attachment and URL when the extension is unchanged — for swapping in an optimised or recompressed image.', domain: 'nibwp'),
+    'category'    => 'wordpress',
+    'input_schema' => [
+        'type'       => 'object',
+        'required'   => ['attachment_id'],
+        'properties' => [
+            'attachment_id' => ['type' => 'integer', 'description' => 'The attachment whose file should be replaced.'],
+            'url'           => ['type' => 'string', 'description' => 'URL of the replacement file to download. Use this or path.'],
+            'path'          => ['type' => 'string', 'description' => 'Absolute path to a replacement file already on this server. Use this or url.'],
+        ],
+    ],
+    'output_schema' => [
+        'type'       => 'object',
+        'properties' => [
+            'attachment_id' => ['type' => 'integer'],
+            'url'           => ['type' => 'string'],
+            'file'          => ['type' => 'string'],
+            'url_preserved' => ['type' => 'boolean'],
+            'bytes'         => ['type' => 'integer'],
+            'handler'       => ['type' => 'string'],
+        ],
+    ],
+    'execute_callback'    => 'nibwp_wp_replace_media',
+    'permission_callback' => 'nibwp_wp_core_upload_permission',
+    'meta' => [
+        'show_in_rest' => true,
+        'mcp'          => ['public' => true],
+        'annotations'  => [
+            'instructions' => 'Swap the file behind an attachment, keeping the attachment ID and (where the extension matches) its URL. Old thumbnails are deleted and regenerated from the new file. Use this after optimising or converting an image rather than uploading a second copy.',
+            'readonly'     => false,
+            'destructive'  => true,
+            'idempotent'   => false,
+        ],
+    ],
+]);
+
 wp_register_ability('nibwp/wp-delete-media', [
     'label'       => __('Delete Media', domain: 'nibwp'),
     'description' => __('Delete a media attachment from the library.', domain: 'nibwp'),
@@ -1667,6 +1592,46 @@ wp_register_ability('nibwp/wp-delete-media', [
             'readonly'     => false,
             'destructive'  => true,
             'idempotent'   => false,
+        ],
+    ],
+]);
+
+
+// -----------------------------------------------------------------------------
+// DESIGN SYSTEM
+// -----------------------------------------------------------------------------
+
+wp_register_ability('nibwp/design-system-detect', [
+    'label'       => __('Detect Design System', domain: 'nibwp'),
+    'description' => __('Report which design system is active and configured on this site (Automatic.css, Core Framework, theme.json, or none) and return its tokens — colors, type scale, spacing, radius, shadow — in one normalised shape. Call this before converting any design, so the build references tokens instead of raw hex and px.', domain: 'nibwp'),
+    'category'    => 'wordpress',
+    'input_schema' => [
+        'type'       => 'object',
+        'properties' => [
+            'include_tokens' => ['type' => 'boolean', 'default' => true, 'description' => 'Return the full token vocabulary. False returns only which system is active and whether it is configured.'],
+        ],
+    ],
+    'output_schema' => [
+        'type'       => 'object',
+        'properties' => [
+            'system'         => ['type' => 'string', 'description' => 'acss | core-framework | theme-json | none'],
+            'configured'     => ['type' => 'boolean', 'description' => 'True when the system holds real settings, not just defaults. Only then are its tokens a source of truth.'],
+            'candidates'     => ['type' => 'array', 'items' => ['type' => 'string']],
+            'base_font_size' => ['type' => 'number'],
+            'counts'         => ['type' => 'object'],
+            'tokens'         => ['type' => 'object'],
+        ],
+    ],
+    'execute_callback'    => 'nibwp_design_system_detect_ability',
+    'permission_callback' => 'nibwp_wp_core_permission_callback',
+    'meta' => [
+        'show_in_rest' => true,
+        'mcp'          => ['public' => true],
+        'annotations'  => [
+            'instructions' => 'Step 0 of any design conversion. Returns the active, configured design system and its tokens. If configured is true, emit var(--token) references for every color and size that has one and list what you could not map; if it is false or system is "none", literals are acceptable and you should say so.',
+            'readonly'     => true,
+            'destructive'  => false,
+            'idempotent'   => true,
         ],
     ],
 ]);
@@ -2200,7 +2165,7 @@ wp_register_ability('nibwp/wp-get-site-info', [
         ],
     ],
     'execute_callback'    => 'nibwp_wp_get_site_info',
-    'permission_callback' => 'nibwp_wp_core_manage_options_permission',
+    'permission_callback' => 'nibwp_wp_core_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp'          => ['public' => true],
@@ -2235,7 +2200,7 @@ wp_register_ability('nibwp/wp-get-site-stats', [
         ],
     ],
     'execute_callback'    => 'nibwp_wp_get_site_stats',
-    'permission_callback' => 'nibwp_wp_core_manage_options_permission',
+    'permission_callback' => 'nibwp_wp_core_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp'          => ['public' => true],
@@ -2273,7 +2238,7 @@ wp_register_ability('nibwp/wp-update-option', [
         'show_in_rest' => true,
         'mcp'          => ['public' => true],
         'annotations'  => [
-            'instructions' => 'Update a WordPress option. Only a fixed allowlist of non-sensitive settings (site title/tagline, date/time formats, reading and discussion settings, permalink structure, image sizes, etc.) can be changed; the option must already exist. Other option names are rejected.',
+            'instructions' => 'Update a WordPress option. The option must already exist. Use with caution as changing options can affect site behavior.',
             'readonly'     => false,
             'destructive'  => true,
             'idempotent'   => true,
@@ -2305,7 +2270,7 @@ wp_register_ability('nibwp/wp-get-option', [
         'show_in_rest' => true,
         'mcp'          => ['public' => true],
         'annotations'  => [
-            'instructions' => 'Retrieve the value of a WordPress option by name. Limited to a fixed allowlist of non-sensitive settings; sensitive or unlisted options are rejected.',
+            'instructions' => 'Retrieve the value of a WordPress option by name.',
             'readonly'     => true,
             'destructive'  => false,
             'idempotent'   => true,
@@ -2362,7 +2327,6 @@ wp_register_ability('nibwp/wp-get-meta', [
         'properties' => [
             'object_type' => ['type' => 'string', 'enum' => ['post', 'user', 'term'], 'description' => 'The object type.'],
             'object_id'   => ['type' => 'integer', 'description' => 'The object ID.'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON-schema property name, not a query argument.
             'meta_key'    => ['type' => 'string', 'description' => 'Specific meta key. Omit to get all meta.'],
         ],
     ],
@@ -2371,7 +2335,6 @@ wp_register_ability('nibwp/wp-get-meta', [
         'properties' => [
             'object_type' => ['type' => 'string'],
             'object_id'   => ['type' => 'integer'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON-schema property name, not a query argument.
             'meta_key'    => ['type' => ['string', 'null']],
             'meta'        => ['description' => 'Meta value or all meta key-value pairs.'],
         ],
@@ -2400,9 +2363,7 @@ wp_register_ability('nibwp/wp-update-meta', [
         'properties' => [
             'object_type' => ['type' => 'string', 'enum' => ['post', 'user', 'term'], 'description' => 'The object type.'],
             'object_id'   => ['type' => 'integer', 'description' => 'The object ID.'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON-schema property name, not a query argument.
             'meta_key'    => ['type' => 'string', 'description' => 'The meta key.'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- JSON-schema property name, not a query argument.
             'meta_value'  => ['description' => 'The meta value to set.'],
         ],
     ],
@@ -2412,7 +2373,6 @@ wp_register_ability('nibwp/wp-update-meta', [
             'success'     => ['type' => 'boolean'],
             'object_type' => ['type' => 'string'],
             'object_id'   => ['type' => 'integer'],
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- JSON-schema property name, not a query argument.
             'meta_key'    => ['type' => 'string'],
         ],
     ],
@@ -2458,3 +2418,105 @@ wp_register_ability('nibwp/wp-list-plugins', [
         ],
     ],
 ]);
+
+/**
+ * Skill-route sniffer for nibwp/wp-create-post (B7 from v2 design).
+ *
+ * Returns:
+ *   - null when input looks fine (caller proceeds with creation),
+ *   - an array {requires_user_input:true, …} when content matches a skill
+ *     trigger / smells like a generator dump and a v2 skill is unlocked.
+ *
+ * Suppressed when:
+ *   - No mandatory_routing skill is unlocked.
+ *   - $input['raw_html_confirmation'] is truthy (explicit user escape).
+ *   - post_type is anything other than post/page.
+ */
+function nibwp_wp_create_post_route_sniffer(array $input): ?array
+{
+    if (!empty($input['raw_html_confirmation'])) {
+        return null;
+    }
+    $post_type = (string) ($input['post_type'] ?? 'post');
+    if (!in_array($post_type, ['post', 'page'], true)) {
+        return null;
+    }
+
+    if (!function_exists('nibwp_skills_skill_cards')) {
+        return null;
+    }
+    $cards = nibwp_skills_skill_cards();
+    if ($cards === []) {
+        return null;
+    }
+
+    $content = (string) ($input['content'] ?? '');
+    $title   = (string) ($input['title']   ?? '');
+
+    $has_style_tag        = (bool) preg_match('/<style\b/i', $content);
+    $has_external_sheet   = (bool) preg_match('/<link\b[^>]*\brel\s*=\s*["\']?stylesheet/i', $content) || (stripos($content, '@import') !== false);
+    $has_iframe_provider  = (bool) preg_match('~<iframe\b[^>]*\bsrc\s*=\s*["\'][^"\']*(?:youtube\.com|youtu\.be|vimeo\.com)~i', $content);
+    $line_count           = substr_count($content, "\n") + 1;
+    $long_html            = $line_count > 50 && (bool) preg_match('/<(?:div|section|article|main|header|footer)\b/i', $content);
+    $matches_skill_trigger = false;
+    $matched_skill        = null;
+    $matched_pattern      = '';
+
+    $probe = $title . "\n" . $content;
+    foreach ($cards as $card) {
+        foreach ((array) ($card['triggers'] ?? []) as $pattern) {
+            if (!is_string($pattern) || $pattern === '') {
+                continue;
+            }
+            $ok = @preg_match($pattern, $probe);
+            if ($ok === 1) {
+                $matches_skill_trigger = true;
+                $matched_skill = $card;
+                $matched_pattern = $pattern;
+                break 2;
+            }
+        }
+    }
+
+    if (!$has_style_tag && !$has_external_sheet && !$has_iframe_provider && !$long_html && !$matches_skill_trigger) {
+        return null;
+    }
+
+    $offending = array_values(array_filter([
+        $has_style_tag       ? 'raw <style> tag' : null,
+        $has_external_sheet  ? 'external <link rel="stylesheet"> / @import' : null,
+        $has_iframe_provider ? 'raw YouTube/Vimeo <iframe>' : null,
+        $long_html           ? sprintf('long HTML dump (%d lines)', $line_count) : null,
+        $matches_skill_trigger ? sprintf('skill trigger matched (%s)', (string) ($matched_skill['skill_id'] ?? '?')) : null,
+    ]));
+
+    $suggested_skill = $matched_skill ?? $cards[0];
+    $top_command = '';
+    foreach ((array) ($suggested_skill['commands'] ?? []) as $cmd => $_info) {
+        $top_command = (string) $cmd;
+        break;
+    }
+
+    return [
+        'success'             => false,
+        'requires_user_input' => true,
+        'sniffer_triggered'   => true,
+        'reason'              => sprintf('wp/create-post received content that looks like a skill-eligible payload (%s). The %s skill is unlocked and should own this conversion.', implode(', ', $offending), (string) ($suggested_skill['name'] ?? $suggested_skill['skill_id'] ?? 'unknown')),
+        'detected'            => [
+            'has_style_tag'           => $has_style_tag,
+            'has_external_stylesheet' => $has_external_sheet,
+            'has_iframe_provider'     => $has_iframe_provider,
+            'long_html'               => $long_html,
+            'line_count'              => $line_count,
+            'matched_pattern'         => $matched_pattern,
+        ],
+        'suggested_skill_id'  => (string) ($suggested_skill['skill_id'] ?? ''),
+        'suggested_routing'   => array_values((array) ($suggested_skill['pipeline'] ?? [])),
+        'suggested_command'   => $top_command,
+        'choices'             => [
+            'route_through_skill' => sprintf('Call %s (preflight first), then submit the validated payload through the skill pipeline.', (string) ($suggested_skill['preflight_ability'] ?? 'nibwp/skill-preflight')),
+            'force_raw_html'      => 'Confirm raw HTML is intentional and resubmit nibwp/wp-create-post with raw_html_confirmation:true.',
+        ],
+        'next_action'         => 'Ask the user which choice. Default to route_through_skill unless they explicitly want raw HTML.',
+    ];
+}

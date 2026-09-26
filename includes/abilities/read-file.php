@@ -83,13 +83,11 @@ function nibwp_read_file($input)
     }
 
     if (!is_file($resolved)) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('not_a_file', sprintf(__('Path is not a file: %s', 'nibwp'), $resolved));
+        return new WP_Error('not_a_file', sprintf('Path is not a file: %s', $resolved));
     }
 
     if (!is_readable($resolved)) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('not_readable', sprintf(__('File is not readable: %s', 'nibwp'), $resolved));
+        return new WP_Error('not_readable', sprintf('File is not readable: %s', $resolved));
     }
 
     $size = (int) filesize($resolved);
@@ -100,26 +98,21 @@ function nibwp_read_file($input)
     $detected_mime = function_exists('mime_content_type') ? mime_content_type($resolved) : false;
     $mime_type = $detected_mime !== false ? $detected_mime : $default_mime;
 
-    global $wp_filesystem;
-    if (!$wp_filesystem) {
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        WP_Filesystem();
-    }
-    if (!$wp_filesystem) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('read_failed', sprintf(__('Could not access filesystem to read: %s', 'nibwp'), $resolved));
+    $handle = fopen(filename: $resolved, mode: 'rb');
+    if ($handle === false) {
+        return new WP_Error('read_failed', sprintf('Could not open file: %s', $resolved));
     }
 
-    $file_contents = $wp_filesystem->get_contents($resolved);
-    if ($file_contents === false) {
-        /* translators: %s: the resolved filesystem path. */
-        return new WP_Error('read_failed', sprintf(__('Could not read file: %s', 'nibwp'), $resolved));
+    if ($offset > 0) {
+        fseek($handle, $offset);
     }
 
-    // Apply offset/limit in memory — WP_Filesystem has no partial-read primitive.
-    $content = $offset > 0 ? (string) substr($file_contents, $offset) : $file_contents;
-    if ($limit !== -1) {
-        $content = (string) substr($content, 0, max(1, $limit));
+    $read_length = $limit === -1 ? $size - $offset : $limit;
+    $content = fread($handle, max(1, $read_length));
+    fclose($handle);
+
+    if ($content === false) {
+        return new WP_Error('read_failed', sprintf('Could not read file: %s', $resolved));
     }
 
     $bytes_read = strlen($content);

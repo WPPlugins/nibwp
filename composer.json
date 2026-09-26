@@ -1,13 +1,14 @@
 {
-    "name": "nibwp/nibwp",
-    "description": "Exposes WordPress as a Model Context Protocol (MCP) server so AI agents can read posts, terms, users, media, options, search results, and a per-site key-value memory store through a standard, permissioned interface.",
+    "name": "spartac/nibwp",
+    "description": "NIBWP — connect AI agents to WordPress over MCP.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
+    "homepage": "https://nibwp.com",
     "require": {
-        "php": ">=8.0",
-        "automattic/jetpack-autoloader": "^5.0.19",
-        "wordpress/mcp-adapter": "^0.5.0",
-        "wordpress/php-mcp-schema": "^0.1.2"
+        "php": ">=8.1",
+        "automattic/jetpack-autoloader": "^5.0",
+        "wordpress/mcp-adapter": "^0.5",
+        "wordpress/php-mcp-schema": "^0.1"
     },
     "config": {
         "allow-plugins": {
