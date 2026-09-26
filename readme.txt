@@ -4,7 +4,7 @@ Tags: mcp, claude, chatgpt, ai-assistant, mcp
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2
+Stable tag: 1.2.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -225,7 +225,7 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 
 == Changelog ==
 
-= 1.2 =
+= 1.2.10 =
 * Etch builds use the Automatic.css tokens your site actually defines, and reusable components save as real Etch components.
 * A repair tool brings Etch pages built with earlier versions up to date.
 * Design direction fits a single section into the page it joins and keeps one consistent look across pages.
@@ -286,7 +286,7 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 
 == Upgrade Notice ==
 
-= 1.2 =
+= 1.2.10 =
 Etch builds on your real Automatic.css tokens, and a repair tool for pages built with earlier versions.
 
 = 1.2.9 =
