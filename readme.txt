@@ -4,7 +4,7 @@ Tags: mcp, claude, chatgpt, ai-assistant, mcp
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,13 +12,15 @@ Self-hosted WordPress MCP server. Connect Claude, ChatGPT, Cursor & any AI agent
 
 == Description ==
 
-**NIBWP is the self-hosted WordPress MCP server.** It turns your WordPress site into a **Model Context Protocol (MCP) server** so AI assistants like **Claude, Claude Code, ChatGPT, Google Gemini and Cursor** can read and manage your content over MCP through one standard, authenticated MCP endpoint - no copy-pasting, no scraping, and **no external MCP relay touching your data**. Every WordPress action is exposed as an MCP tool your MCP client calls directly.
+**NIBWP is the self-hosted [WordPress MCP](https://nibwp.com) server.** It turns your WordPress site into a **Model Context Protocol (MCP) server** so AI assistants like **Claude, Claude Code, ChatGPT, Google Gemini and Cursor** can read and manage your content over MCP through one standard, authenticated MCP endpoint - no copy-pasting, no scraping, and **no external MCP relay touching your data**. Every WordPress action is exposed as an MCP tool your MCP client calls directly.
 
 Every MCP request runs inside your own WordPress install: there is no cloud MCP proxy, no account and no separate API key. NIBWP authenticates each MCP call with WordPress core **Application Passwords** and is built directly on the WordPress 6.9 **Abilities API** and the official `wordpress/mcp-adapter`, which maps your site's abilities to MCP tools - so the MCP server stays lightweight and aligned with WordPress core instead of shipping a proprietary protocol layer.
 
 = A true MCP server for WordPress =
 
 NIBWP is a native **MCP server**: it speaks the Model Context Protocol directly, so any **MCP client** connects to the same **MCP endpoint** and calls the same **MCP tools**. Because the MCP server runs on your own host, every MCP request and MCP response stays on your infrastructure - no third-party MCP gateway, no MCP relay, and no data leaving your WordPress site. Point your MCP client at the WordPress MCP endpoint, authenticate with an Application Password, and start issuing MCP calls. Whether you run one WordPress MCP server or many, each site is an independent MCP endpoint you fully control.
+
+https://www.youtube.com/watch?v=N4UX7ABmroA
 
 = Why NIBWP =
 
@@ -218,12 +220,25 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 
 == Screenshots ==
 
-1. The NIBWP Connect screen - enable AI Abilities, generate an Application Password, and copy the ready-made connection prompt.
-2. Dashboard - exposed abilities, memory entries and the live REST endpoint.
-3. Claude Desktop connected to NIBWP, reading and updating posts over MCP.
-4. Claude Code wired to NIBWP as a remote MCP server during an agentic build.
+1. Dashboard - MCP status, active integrations, available tools, and Quick Connect with your own server URL.
+2. Connect - turn on AI abilities, pick your AI tool, create an application password, and copy the ready-made connection.
+3. Integrations - 60 plugins detected and switched on one by one, from WooCommerce and ACF to Fluent Forms and Slim SEO.
+4. AI Abilities - every tool your agent can call, with read, write and destructive marked, and anything destructive gated behind a confirmation.
+5. Skills - skill packs that teach your agent one job properly, like building pages natively in the page builder you already run.
+6. Workflows - saved playbooks your agent follows by itself for the work you repeat.
+7. Jobs - say the outcome; NIBWP plans it, pauses for approval before anything risky, and reports back in plain English.
 
 == Changelog ==
+
+= 1.2.11 =
+* Every tool now weighs the particular post, user, term or file in front of it, so an account reaches exactly what its role reaches in wp-admin and no further.
+* Custom fields, user profiles and sign-in sessions stay with the people entitled to them.
+* On a multisite network the file tools answer to the network owner, the same line WordPress draws for the theme and plugin editors.
+* wp-config.php, .env and their neighbours are out of reach of the file tools altogether.
+* New: Bit Form — forms, fields, entries, notifications and exports, with an audit for the two ways a Bit Form enquiry disappears quietly. Part of NIBWP Pro.
+* The whole admin is now available in French, Spanish, Portuguese (Portugal and Brazil), Italian, Dutch, German and Arabic.
+* Arabic comes with a full right-to-left layout.
+* Counts read naturally in every language, English included.
 
 = 1.2.10 =
 * Etch builds use the Automatic.css tokens your site actually defines, and reusable components save as real Etch components.
@@ -285,6 +300,9 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 * Master on/off switch, per-site key/value memory store, and allow-listed filesystem read.
 
 == Upgrade Notice ==
+
+= 1.2.11 =
+Every tool now checks the particular post, user, term or file it was asked about. Recommended for all sites. Also: the admin in eight languages with a right-to-left layout for Arabic.
 
 = 1.2.10 =
 Etch builds on your real Automatic.css tokens, and a repair tool for pages built with earlier versions.

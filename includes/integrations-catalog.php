@@ -130,7 +130,7 @@ if (!function_exists('nibwp_premium_integrations')) {
             // Directory / classifieds.
             'directorist',
             // Forms.
-            'forms', 'wsform', 'cf7', 'gravityforms', 'fluentform', 'wpforms', 'jetformbuilder', 'formidable', 'forminator', 'happyforms', 'ninjaforms',
+            'forms', 'wsform', 'cf7', 'gravityforms', 'fluentform', 'wpforms', 'jetformbuilder', 'formidable', 'forminator', 'happyforms', 'ninjaforms', 'bitform',
             // Membership / LMS.
             'learndash', 'lifterlms', 'memberpress', 'tutorlms',
             // Community / events.
