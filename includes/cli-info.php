@@ -61,7 +61,7 @@ function nibwp_cli_info(): WP_REST_Response
         'abilities_enabled' => function_exists('nibwp_is_enabled') ? nibwp_is_enabled() : false,
         // The plugin header's own minimums, so a client and the plugin never
         // disagree about what this site supports.
-        'wp_supported' => version_compare(get_bloginfo('version'), '6.5', '>='),
+        'wp_supported' => version_compare(get_bloginfo('version'), '6.9', '>='),
         'php_supported' => version_compare(PHP_VERSION, '8.0', '>='),
     ]);
 

@@ -4,7 +4,7 @@ Tags: mcp, claude, chatgpt, ai-assistant, mcp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -232,6 +232,14 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 
 == Changelog ==
 
+= 2.1.0 =
+* New Safety screen: what AI tools can never do, in one place next to Memory and History.
+* Memory: add and edit memories by hand, with tags, instant search, sorting, bulk delete, and JSON export and import.
+* Choose whether AI changes show in the WordPress top bar.
+* New in NIBWP Pro: Kirki, Kirki eCommerce, Gutenberg, MyListing, Astra and Outrankem integrations, with five new Pro skills.
+* Tested with WordPress 7.2.
+* All eight languages are complete.
+
 = 2.0.0 =
 * New: History & Undo - see every change your AI made in plain words and undo it in one click. Anything deleted waits in a bin.
 * New: your AI can manage plugins and themes - install and update from WordPress.org, switch them on and off, delete them, and check for updates.
@@ -315,6 +323,9 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 * Master on/off switch, per-site key/value memory store, and allow-listed filesystem read.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+A Safety screen, memories you can edit by hand with export and import, and a top bar switch for AI changes.
 
 = 2.0.0 =
 History & Undo for every AI change, plugin and theme tools, more WooCommerce tools and a simpler Connect screen.

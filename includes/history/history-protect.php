@@ -44,7 +44,8 @@ function nibwp_history_block_label(string $what): string
         'own' => __('changing NibWP’s safety settings', 'nibwp'),
         'promote' => __('making someone an administrator', 'nibwp'),
         'demote' => __('changing an administrator’s role', 'nibwp'),
-        'admin_login' => __('changing an administrator’s password or email', 'nibwp'),
+        'admin_password' => __('changing an administrator’s password', 'nibwp'),
+        'admin_login' => __('changing an administrator’s email', 'nibwp'),
         'admin_delete' => __('deleting an administrator', 'nibwp'),
         'nibwp_off' => __('turning off NibWP', 'nibwp'),
         'app_passwords' => __('deleting connection keys (application passwords)', 'nibwp'),
@@ -421,8 +422,10 @@ add_filter('wp_pre_insert_user_data', static function ($data, $update = false, $
         return $data;
     }
     $old = get_userdata((int) $user_id);
-    if ($old && (((string) ($data['user_pass'] ?? $old->user_pass) !== (string) $old->user_pass)
-        || ((string) ($data['user_email'] ?? $old->user_email) !== (string) $old->user_email)
+    if ($old && (string) ($data['user_pass'] ?? $old->user_pass) !== (string) $old->user_pass) {
+        nibwp_history_block('admin_password');
+    }
+    if ($old && (((string) ($data['user_email'] ?? $old->user_email) !== (string) $old->user_email)
         || ((string) ($data['user_login'] ?? $old->user_login) !== (string) $old->user_login))) {
         nibwp_history_block('admin_login');
     }
@@ -544,7 +547,7 @@ function nibwp_history_sql_blocks(string $query): ?string
         $old = get_userdata($hit[0]);
         foreach (['user_pass', 'user_email', 'user_login'] as $col) {
             if ($old && preg_match('/`?' . $col . '`?\s*=\s*\'((?:[^\'\\\\]|\\\\.)*)\'/i', $query, $v) && stripslashes($v[1]) !== (string) $old->$col) {
-                return 'admin_login';
+                return $col === 'user_pass' ? 'admin_password' : 'admin_login';
             }
         }
         return null;

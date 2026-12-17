@@ -219,7 +219,9 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
 {
     $ok = ['ok' => true, 'reason' => 'served', 'message' => ''];
 
-    $cached = $fresh ? false : get_transient('nibwp_oauth_discovery');
+    // _v2 since the REST issuer fallback: a result cached before it would hold
+    // the switch back for up to an hour after the update.
+    $cached = $fresh ? false : get_transient('nibwp_oauth_discovery_v2');
     if (is_array($cached) && isset($cached['ok'])) {
         return $cached;
     }
@@ -256,19 +258,42 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
                 home_url()
             ),
         ];
-        set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+        set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
         return $result;
     }
 
     // 1. The metadata document a client reads to find the endpoints.
     $meta = wp_remote_get(home_url('/.well-known/oauth-authorization-server'), $args);
-    if (is_wp_error($meta)) {
-        return $ok; // Inconclusive: say nothing.
-    }
+    $code = is_wp_error($meta) ? 0 : (int) wp_remote_retrieve_response_code($meta);
+    $body = is_wp_error($meta) ? null : json_decode((string) wp_remote_retrieve_body($meta), true);
 
-    $code = (int) wp_remote_retrieve_response_code($meta);
-    if ($code !== 200) {
+    // The REST form, which the issuer moves to when the root form never
+    // reaches WordPress (see nibwp_oauth_issuer()). It always carries the REST
+    // issuer, so this proves it works before anything is switched.
+    $rest_ok = static function () use ($args): bool {
+        if (nibwp_oauth_rest_issuer_path() === '') {
+            return false;
+        }
+        $doc = wp_remote_get(nibwp_oauth_rest_issuer() . '/.well-known/openid-configuration', $args);
+        if (is_wp_error($doc) || (int) wp_remote_retrieve_response_code($doc) !== 200) {
+            return false;
+        }
+        $doc = json_decode((string) wp_remote_retrieve_body($doc), true);
+
+        return is_array($doc) && ($doc['issuer'] ?? '') === nibwp_oauth_rest_issuer() && !empty($doc['authorization_endpoint']);
+    };
+
+    if ($code === 200 && is_array($body) && !empty($body['authorization_endpoint'])) {
+        // The root form answers: back to the plain site address.
+        delete_option('nibwp_oauth_issuer_fallback');
+    } elseif ($rest_ok()) {
+        // A root form that fails while a sibling request on the same loopback
+        // succeeds is proof, even a timeout: the host keeps /.well-known/.
+        update_option('nibwp_oauth_issuer_fallback', 1, false);
+    } elseif (is_wp_error($meta)) {
+        return $ok; // Inconclusive: say nothing.
+    } elseif ($code !== 200) {
         $result = [
             'ok'      => false,
             'reason'  => 'discovery_blocked',
@@ -278,19 +303,16 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
                 $code
             ),
         ];
-        set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+        set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
         return $result;
-    }
-
-    $body = json_decode((string) wp_remote_retrieve_body($meta), true);
-    if (!is_array($body) || empty($body['authorization_endpoint'])) {
+    } else {
         $result = [
             'ok'      => false,
             'reason'  => 'discovery_malformed',
             'message' => __('This host answers the sign-in discovery URL with something other than the expected document — usually a security rule or a caching layer rewriting it. Signing in cannot work until that is resolved. An application password works regardless.', 'nibwp'),
         ];
-        set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+        set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
         return $result;
     }
@@ -312,7 +334,7 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
             'reason'  => 'challenge_stripped',
             'message' => __('This host is removing the authentication header the MCP endpoint sends, which is how a client finds the sign-in service. Signing in cannot work until that stops. An application password works regardless.', 'nibwp'),
         ];
-        set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+        set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
         return $result;
     }
@@ -339,7 +361,7 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
                 'reason'  => 'register_blocked',
                 'message' => __('Something on this host is intercepting POST /wp-json/nibwp/v1/oauth/register, which AI clients call to sign in — usually a firewall or Cloudflare challenge. Add a security exception for /wp-json/nibwp/v1/oauth/*, /.well-known/oauth-*, and /nibwp-oauth/authorize, or use an application password, which works regardless.', 'nibwp'),
             ];
-            set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+            set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
             return $result;
         }
@@ -368,7 +390,7 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
                         'reason'  => 'authorize_unreachable',
                         'message' => __('This host is blocking /nibwp-oauth/authorize, the page where you approve a sign-in, and the fallback address is blocked too. Ask the host to allow it, or use an application password, which works regardless.', 'nibwp'),
                     ];
-                    set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+                    set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
                     return $result;
                 }
@@ -398,14 +420,14 @@ function nibwp_oauth_discovery_probe(bool $fresh = false): array
                         'fastcgi_param HTTP_AUTHORIZATION $http_authorization;'
                     ),
                 ];
-                set_transient('nibwp_oauth_discovery', $result, 15 * MINUTE_IN_SECONDS);
+                set_transient('nibwp_oauth_discovery_v2', $result, 15 * MINUTE_IN_SECONDS);
 
                 return $result;
             }
         }
     }
 
-    set_transient('nibwp_oauth_discovery', $ok, HOUR_IN_SECONDS);
+    set_transient('nibwp_oauth_discovery_v2', $ok, HOUR_IN_SECONDS);
 
     return $ok;
 }

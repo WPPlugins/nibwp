@@ -62,6 +62,7 @@ return [
         'abilities/surecart-page.php',
         'abilities/audit.php',
         'abilities/feedback.php',
+        'abilities/templates.php',
     ],
     'instructions_file' => 'authoring/SKILL.md',
     'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
@@ -98,6 +99,9 @@ return [
         ],
         '/etch-refine' => [
             'description' => 'Tweak an existing component by component_id with a written instruction.',
+        ],
+        '/etch-template' => [
+            'description' => 'Create an Etch template (pages, a post type\'s single or archive) with the site header and footer.',
         ],
         '/etch-preflight' => [
             'description' => 'Re-run the per-session EtchWP preflight (brand prefix, target post, push mode, ACSS decision).',
@@ -144,6 +148,7 @@ return [
         ],
         'forbidden_actions' => [
             'Call nibwp/wp-create-post with raw HTML for content this skill claims',
+            'Create or edit a wp_template with nibwp/wp-create-post, execute-php or a REST call: use nibwp/etchwp-pro-templates, then html-to-component with the template ID as target',
             'Inline <style> or <link rel="stylesheet"> inside any block',
             'clamp() on font-size',
             'Hardcoded font-size or color literals outside var() fallback',

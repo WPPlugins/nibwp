@@ -89,7 +89,7 @@ function nibwp_oauth_handle_fix_auth_header(): void
 
     // The verdicts cached before the write describe a server that no longer
     // exists; the next probe has to look again.
-    delete_transient('nibwp_oauth_discovery');
+    delete_transient('nibwp_oauth_discovery_v2');
     delete_transient('nibwp_status_selftest_token');
 
     $back = wp_get_referer();

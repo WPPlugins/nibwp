@@ -210,10 +210,47 @@ function nibwp_oauth_audience_matches(string $resource): bool
     return false;
 }
 
-/** Issuer identifier. Must match the URL its metadata document is fetched from. */
+/**
+ * Issuer identifier. Must match the URL its metadata document is fetched from.
+ *
+ * Normally the bare site address, which makes clients fetch the metadata from
+ * the domain root: /.well-known/oauth-authorization-server. Many nginx setups
+ * answer /.well-known/ themselves (it is where certificate checks live) and
+ * never pass it to WordPress, so sign-in stalls before any screen appears.
+ *
+ * Set only by the sign-in probe, on proof that the root form fails while the
+ * REST form answers: the issuer then moves under the REST API. For an issuer
+ * with a path, clients also try `<issuer>/.well-known/openid-configuration`,
+ * which travels the same route as every other API call. The resource metadata
+ * is fetched at every sign-in, so switching this heals every client on its
+ * next attempt. Cleared by the same probe once the root form answers again.
+ */
 function nibwp_oauth_issuer(): string
 {
+    if (get_option('nibwp_oauth_issuer_fallback') && nibwp_oauth_rest_issuer_path() !== '') {
+        return nibwp_oauth_rest_issuer();
+    }
+
     return untrailingslashit(home_url());
+}
+
+/** The issuer used when the domain root's /.well-known/ never reaches WordPress. */
+function nibwp_oauth_rest_issuer(): string
+{
+    return untrailingslashit(nibwp_oauth_rest_url('nibwp/v1/oauth'));
+}
+
+/**
+ * Path of the REST issuer, or '' under plain permalinks, where the REST API
+ * lives in a query string and an issuer cannot carry one.
+ */
+function nibwp_oauth_rest_issuer_path(): string
+{
+    if (!get_option('permalink_structure')) {
+        return '';
+    }
+
+    return rtrim((string) wp_parse_url(nibwp_oauth_rest_issuer(), PHP_URL_PATH), '/');
 }
 
 function nibwp_oauth_metadata_url(): string

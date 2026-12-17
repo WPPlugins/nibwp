@@ -71,6 +71,8 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
         'nibwp-workflows' => 'admin-workflows',
         'nibwp-jobs'      => 'admin-jobs',
         'nibwp-history'   => 'admin-history',
+        'nibwp-safety'    => 'admin-history',
+        'nibwp-memory'    => 'admin-memory',
         'nibwp-sandbox'   => 'admin-sandbox',
         'nibwp-settings'  => 'admin-settings',
         'nibwp-figma'     => 'admin-figma',
@@ -254,7 +256,7 @@ function nibwp_admin_menu_groups(): array
     return [
         '' => ['nibwp-dashboard', 'nibwp-connect', 'nibwp-visual'],
         'Build' => ['nibwp-integrations', 'nibwp', 'nibwp-skills', 'nibwp-workflows', 'nibwp-jobs', 'nibwp-figma', 'nibwp-paper'],
-        'Data' => ['nibwp-memory', 'nibwp-history', 'nibwp-sandbox'],
+        'Data & Safety' => ['nibwp-memory', 'nibwp-sandbox', 'nibwp-safety', 'nibwp-history'],
         'Check' => ['nibwp-status', 'nibwp-how-to'],
         'Manage' => ['nibwp-user-access', 'nibwp-license', 'nibwp-settings'],
     ];
@@ -270,7 +272,7 @@ function nibwp_order_admin_menu(): void
 
     $labels = [
         'Build' => __('Build', 'nibwp'),
-        'Data' => __('Data', 'nibwp'),
+        'Data & Safety' => __('Data & Safety', 'nibwp'),
         'Check' => __('Check', 'nibwp'),
         'Manage' => __('Manage', 'nibwp'),
     ];

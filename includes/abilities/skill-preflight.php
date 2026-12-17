@@ -402,6 +402,14 @@ function nibwp_skill_preflight_environment(string $skill_id): array
                 'date'  => (string) $p->post_modified,
             ];
         }
+        // The theme's templates are targets too: a CPT single layout goes there.
+        if (function_exists('get_block_templates') && current_user_can('edit_theme_options')) {
+            foreach (get_block_templates([], 'wp_template') as $t) {
+                if (!empty($t->wp_id)) {
+                    $env['recent_posts'][] = ['id' => (int) $t->wp_id, 'title' => (string) $t->title, 'type' => 'wp_template', 'date' => ''];
+                }
+            }
+        }
     }
 
     // Scan existing etch_styles for brand prefixes already in use.

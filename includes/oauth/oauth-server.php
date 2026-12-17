@@ -811,13 +811,17 @@ function nibwp_oauth_discovery_probes(): array
     // The first form is the one the challenge header names, so it is the one
     // that has to answer. A filter can leave this list empty; that is a choice
     // to rely on the REST metadata alone, not a fault to report.
+    // Under the REST issuer the root forms are the ones this host blocks, and
+    // nothing needs them: the challenge header names the REST metadata URL.
+    $rest_issuer = get_option('nibwp_oauth_issuer_fallback') ? nibwp_oauth_rest_issuer_path() : '';
+
     $probes = [];
     foreach ($paths['resource'] as $i => $path) {
         $probes[] = [
             $path,
             'resource',
             $resource,
-            $i === 0 ? 'required' : 'optional',
+            $i === 0 && $rest_issuer === '' ? 'required' : 'optional',
             $i === 0 ? __('Endpoint metadata', 'nibwp') : __('Endpoint metadata (root form)', 'nibwp'),
         ];
     }
@@ -830,6 +834,9 @@ function nibwp_oauth_discovery_probes(): array
     ];
     foreach ($paths['server'] as $i => $path) {
         $probes[] = [$path, 'issuer', $issuer, 'any', $labels[$i] ?? __('Sign-in metadata', 'nibwp')];
+    }
+    if ($rest_issuer !== '') {
+        $probes[] = [$rest_issuer . '/.well-known/openid-configuration', 'issuer', $issuer, 'any', __('Sign-in metadata (REST API form)', 'nibwp')];
     }
 
     // The client-derived shapes the matcher now answers beyond the canonical
@@ -896,7 +903,11 @@ function nibwp_oauth_discovery_probes(): array
  * suffix falls through to whoever owns it, and the bare form stays delegated
  * to nibwp_oauth_discovery_paths(), the one place that owns that decision.
  *
- * @return 'resource'|'server'|null
+ * 'rest-server' is the server document asked for under the REST issuer (see
+ * nibwp_oauth_issuer()). It always carries that issuer, whichever one is
+ * advertised, so the sign-in probe can prove it answers before switching.
+ *
+ * @return 'resource'|'server'|'rest-server'|null
  */
 function nibwp_oauth_match_discovery_path(string $path): ?string
 {
@@ -908,6 +919,15 @@ function nibwp_oauth_match_discovery_path(string $path): ?string
 
     $prefix = rtrim(substr($path, 0, $at), '/');
     $rest = substr($path, $at + strlen($marker));
+
+    $rest_issuer = nibwp_oauth_rest_issuer_path();
+    if ($rest_issuer !== '') {
+        foreach (['oauth-authorization-server', 'openid-configuration'] as $doc) {
+            if (($prefix === $rest_issuer && $rest === $doc) || ($prefix === '' && $rest === $doc . $rest_issuer)) {
+                return 'rest-server';
+            }
+        }
+    }
 
     $home = rtrim((string) wp_parse_url(home_url(), PHP_URL_PATH), '/');
     if ($prefix !== '' && $prefix !== $home) {
@@ -986,6 +1006,9 @@ function nibwp_oauth_serve_discovery(): void
     $data = $which === 'resource'
         ? nibwp_oauth_protected_resource_metadata()->get_data()
         : nibwp_oauth_authorization_server_metadata()->get_data();
+    if ($which === 'rest-server') {
+        $data['issuer'] = nibwp_oauth_rest_issuer();
+    }
 
     if (!headers_sent()) {
         header('Content-Type: application/json; charset=utf-8');

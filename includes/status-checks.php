@@ -938,10 +938,37 @@ function nibwp_status_check_auth_header(array $probe): array
             __('Nginx + PHP-FPM: add fastcgi_param HTTP_AUTHORIZATION $http_authorization; to the PHP location block.', 'nibwp'),
             __('LiteSpeed: enable "CGI Set ENV" / rewrite the header in .htaccess the same way as Apache.', 'nibwp'),
             __('On managed hosting, send your host this line: "PHP is not receiving the HTTP Authorization header on REST API requests."', 'nibwp'),
-            __('If sign-in discovery also fails: allow /.well-known/oauth-* to reach WordPress (nginx: location ^~ /.well-known/oauth- { try_files $uri /index.php?$args; }).', 'nibwp'),
+            sprintf(
+                /* translators: %s: nginx configuration lines */
+                __('Nginx blocking /.well-known/? Add these lines to the server block, then reload nginx: %s', 'nibwp'),
+                nibwp_status_nginx_discovery_lines()
+            ),
         ],
         true
     );
+}
+
+/**
+ * The nginx lines that hand sign-in discovery to NibWP's own REST routes.
+ *
+ * A rewrite, not try_files to index.php: with nginx in front of Apache, that
+ * hands WordPress the path /index.php, which it redirects to the home page —
+ * seen on a customer site. A rewrite lands on the same document whether nginx
+ * runs PHP itself or passes the request on.
+ */
+function nibwp_status_nginx_discovery_lines(): string
+{
+    $to = static function (string $route): string {
+        $parts = wp_parse_url(function_exists('nibwp_oauth_rest_url') ? nibwp_oauth_rest_url($route) : rest_url($route));
+
+        return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+    };
+    $server = $to('nibwp/v1/oauth/authorization-server');
+    $resource = $to('nibwp/v1/oauth/protected-resource');
+
+    return "location ^~ /.well-known/oauth-authorization-server { rewrite ^ {$server} last; } "
+        . "location ^~ /.well-known/openid-configuration { rewrite ^ {$server} last; } "
+        . "location ^~ /.well-known/oauth-protected-resource { rewrite ^ {$resource} last; }";
 }
 
 /**
@@ -1061,6 +1088,11 @@ function nibwp_status_check_oauth(array $probe): ?array
             [
                 __('Purge any page, object or edge cache, then re-run this diagnostic.', 'nibwp'),
                 __('Check whether a security plugin, firewall or CDN blocks /.well-known/ paths.', 'nibwp'),
+                sprintf(
+                    /* translators: %s: nginx configuration lines */
+                    __('Nginx blocking /.well-known/? Add these lines to the server block, then reload nginx: %s', 'nibwp'),
+                    nibwp_status_nginx_discovery_lines()
+                ),
                 __('On Apache, a real .well-known directory on disk is served before WordPress ever sees the request.', 'nibwp'),
             ],
             false,
@@ -1079,6 +1111,11 @@ function nibwp_status_check_oauth(array $probe): ?array
             [
                 __('Every listed address failed; one of them has to answer for sign-in to start.', 'nibwp'),
                 __('Check whether a security plugin, firewall or CDN blocks /.well-known/ paths.', 'nibwp'),
+                sprintf(
+                    /* translators: %s: nginx configuration lines */
+                    __('Nginx blocking /.well-known/? Add these lines to the server block, then reload nginx: %s', 'nibwp'),
+                    nibwp_status_nginx_discovery_lines()
+                ),
             ],
             false,
             ['rest']
@@ -1354,7 +1391,7 @@ function nibwp_status_check_php(array $probe): array
 function nibwp_status_check_wp(array $probe): array
 {
     global $wp_version;
-    $required = '6.5';
+    $required = '6.9';
     $current = (string) $wp_version;
 
     if (version_compare($current, $required, '>=')) {
@@ -1877,7 +1914,7 @@ function nibwp_status_report_text(array $run): string
                 }
             }
             foreach ((array) $check['fix'] as $step) {
-                $lines[] = '        - ' . (string) $step;
+                $lines[] = '        - ' . wp_strip_all_tags((string) $step);
             }
         }
         $lines[] = '';

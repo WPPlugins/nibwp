@@ -1717,26 +1717,6 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
 /* ══════════════════════════════════════════════
    Memory Grid
    ══════════════════════════════════════════════ */
-.nibwp-memory-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 14px;
-}
-.nibwp-memory-card {
-    background: var(--nw-surface);
-    border: 1px solid var(--nw-border);
-    border-radius: var(--nw-radius);
-    padding: 16px 18px;
-    box-shadow: var(--nw-shadow-sm);
-    transition: border-color 0.15s;
-}
-.nibwp-memory-card:hover { border-color: var(--nw-border-strong); }
-.nibwp-memory-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
 .nibwp-memory-key {
     font-family: var(--nw-mono);
     font-size: 12px;
@@ -1746,38 +1726,6 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     border-radius: 4px;
     color: var(--nw-text);
 }
-.nibwp-memory-delete {
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    color: var(--nw-text-muted-2);
-    text-decoration: none;
-    border-radius: var(--nw-radius-sm);
-    transition: color 0.15s, background 0.15s;
-}
-.nibwp-memory-delete:hover {
-    color: var(--nw-danger);
-    background: var(--nw-danger-soft);
-}
-.nibwp-memory-value {
-    font-size: 13px;
-    color: var(--nw-text-2);
-    line-height: 1.6;
-    max-height: 100px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-.nibwp-memory-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.nibwp-memory-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .nibwp-tag {
     font-size: 11px;
     font-weight: 600;
@@ -1786,7 +1734,6 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     background: var(--nw-brand-soft);
     color: var(--nw-brand);
 }
-.nibwp-memory-date { font-size: 11px; color: var(--nw-text-muted-2); }
 
 /* ══════════════════════════════════════════════
    Tabs (IDE Config / Navigation)
@@ -2804,8 +2751,7 @@ html.nw-dark .nibwp-production-warning__icon { color: #e4b048; }
    Responsive
    ══════════════════════════════════════════════ */
 @media screen and (max-width: 960px) {
-    .nibwp-integration-grid,
-    .nibwp-memory-grid { grid-template-columns: 1fr; }
+    .nibwp-integration-grid { grid-template-columns: 1fr; }
     .nibwp-dashboard-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media screen and (max-width: 782px) {

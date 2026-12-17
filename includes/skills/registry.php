@@ -183,8 +183,20 @@ function nibwp_integration_is_unlocked(string $key): bool
 }
 
 /**
+ * Does this site have the plugin or theme the skill is built for?
+ * A skill with nothing to detect (no `requires`) never counts as detected.
+ *
+ * @param array<string,mixed> $skill
+ */
+function nibwp_skill_is_detected(array $skill): bool
+{
+    return !empty($skill['requires']) && nibwp_skill_deps_met($skill);
+}
+
+/**
  * Is the skill *enabled* by the user? Same toggle system as integrations.
- * Free skills default ON, premium default ON when license is active.
+ * Untouched skills default OFF, except unlocked ones whose plugin or theme is
+ * detected here.
  */
 function nibwp_skill_is_enabled(string $id): bool
 {
@@ -196,7 +208,8 @@ function nibwp_skill_is_enabled(string $id): bool
         $enabled = [];
     }
     if (!array_key_exists($id, $enabled)) {
-        return nibwp_skill_is_unlocked($id);
+        $skill = nibwp_skill_get($id);
+        return $skill !== null && nibwp_skill_is_detected($skill) && nibwp_skill_is_unlocked($id);
     }
     return (bool) $enabled[$id] && nibwp_skill_is_unlocked($id);
 }

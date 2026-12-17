@@ -21,6 +21,8 @@ return;
 __('"Did you mean" suggestions when an element slug is wrong', 'nibwp');
 /* translators: Skill feature: seo-pro */
 __('404 → 301 redirect suggestions', 'nibwp');
+/* translators: Skill tagline: mylisting-pro */
+__('A complete MyListing directory from one sentence, then imports and audits', 'nibwp');
 /* translators: Workflow when to use: seo-full-audit */
 __('A complete SEO health check of a site or a section.', 'nibwp');
 /* translators: Workflow when to use: save-to-etchedy-library */
@@ -37,6 +39,16 @@ __('A mistyped setting names the module it was put on, and the modules that do a
 __('A section was built in Bricks and the user wants to keep it: "save this hero to my Bricksed library".', 'nibwp');
 /* translators: Workflow when to use: performance-tune */
 __('A site feels slow or fails Core Web Vitals.', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('A store report: sales against the period before, best sellers, orders waiting, low stock', 'nibwp');
+/* translators: Skill tagline: astra-pro */
+__('A whole Astra site from one sentence: design, header, footer, Custom Layouts and ready pages', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('A whole directory from one sentence or one of nine blueprints', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('A whole site from one plan: variables, shared classes, header, footer, pages, SEO and home page', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('A whole site look from one sentence or one of eight styles', 'nibwp');
 /* translators: Skill feature: bricks-pro */
 __('ACSS / Bricks design-token output with fallback values', 'nibwp');
 /* translators: Skill feature: bricksed-pro */
@@ -57,6 +69,8 @@ __('All Divi 5 modules, including WooCommerce and third-party modules registered
 __('Any change to a live, client, or production site.', 'nibwp');
 /* translators: Skill description: divi-pro */
 __('Ask for a page, a section, a header or a whole site and get native Divi 5: real modules, real settings, responsive, on your global colors, variables and presets. Paste HTML, share a URL or drop a screenshot and it is rebuilt as editable Divi, not a code block. Change any existing layout one setting at a time without rebuilding it. Loops and dynamic data (posts, products, custom fields) included. Manage Theme Builder templates and where they apply, the Divi Library, presets, global colors and variables, theme options, and Divi’s export files. Convert Divi 4 pages to Divi 5. Audit a page or the whole site and fix what is safe. Every module and setting is checked against the Divi on your site, every build is rendered by Divi before it is saved, and every change can be undone from History.', 'nibwp');
+/* translators: Skill description: gutenberg-pro */
+__('Ask for a page, a section, a pattern or a header and get real core blocks: groups, columns, covers, buttons, images, lists, FAQs, post grids and more, on your theme’s colors, font sizes and spacing. Paste HTML or share a URL and it is rebuilt as editable blocks, not a Custom HTML block. Change an existing page one block at a time without rebuilding it; untouched blocks stay exactly as they were. Turn classic posts into blocks. Audit a page or the whole site and apply the safe fixes. Every block is written the way the editor saves it, so it opens cleanly, and every change can be undone from History.', 'nibwp');
 /* translators: Workflow summary: build-page-from-bricksed-library */
 __('Assemble a Bricks page section by section from stored Bricksed components, with per-page content; build and save anything the library is missing so the next page can reuse it.', 'nibwp');
 /* translators: Workflow summary: build-page-from-etchedy-library */
@@ -65,7 +79,7 @@ __('Assemble a page section by section from stored Etchedy components, with per-
 __('Assets sideloaded to your Media Library (2× images, inline SVG icons)', 'nibwp');
 /* translators: Skill feature: voxel-pro */
 __('Assign as a post type\'s main card, a named alternate card, single, archive, header, footer, or a site-wide style kit', 'nibwp');
-/* translators: Skill feature: divi-pro */
+/* translators: Skill feature: divi-pro; Skill feature: gutenberg-pro */
 __('Audit a page or the whole site; safe fixes applied for you', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Audit any existing Breakdance page against the same rules', 'nibwp');
@@ -77,6 +91,10 @@ __('Audit the Bricksed library', 'nibwp');
 __('Audit the Etchedy library', 'nibwp');
 /* translators: Skill feature: bricksed-pro; Skill feature: etchedy-pro */
 __('Audit the whole library against today\'s rules and see exactly what to fix', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Audit with safe fixes: map rows, stars, expiry dates, preview cards', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Audit with safe fixes: phone menu, theme credit, local fonts, modules', 'nibwp');
 /* translators: Skill tagline: seo-pro */
 __('Audit, optimize and validate SEO across any engine — Yoast, Rank Math, AIOSEO, SEOPress or Slim SEO — with an AI co-pilot.', 'nibwp');
 /* translators: Workflow when to use: site-audit-report */
@@ -97,6 +115,8 @@ __('Before handing over or reusing a Bricksed library, or after the design syste
 __('Before handing over or reusing a library, or after the design system or rules changed.', 'nibwp');
 /* translators: Workflow when to use: pre-launch-checklist */
 __('Before taking a site live or handing it off to a client.', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('Blocks written exactly as the editor saves them: no "unexpected content"', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Bold, italic, links and line breaks stored the way Mosaic stores them', 'nibwp');
 /* translators: Skill feature: tutorlms-minisite */
@@ -133,6 +153,10 @@ __('Build a sales page for a Tutor LMS course bound to the live course record �
 __('Build a section in Bricks, save it into a Bricksed folder — straight off the page, with its global classes and Bricks components — rename it, move it, and place it on any page as native Bricks elements with its component properties overridden. Every save is checked twice: once for how it is built — ACSS tokens, BEM, native elements — and once for whether it will still work on a different site.', 'nibwp');
 /* translators: Workflow title: automation-setup */
 __('Build an automation (trigger → action)', 'nibwp');
+/* translators: Skill tagline: gutenberg-pro */
+__('Build and edit anything with core blocks by asking: pages, patterns, template parts and templates', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('Build anything by prompt: pages, posts, sections into a page, patterns, template parts and templates', 'nibwp');
 /* translators: Skill feature: divi-pro */
 __('Build anything by prompt: pages, sections, Library items, Theme Builder headers, bodies and footers', 'nibwp');
 /* translators: Skill feature: voxel-pro */
@@ -149,8 +173,14 @@ __('Building any page or section with the site’s page builder.', 'nibwp');
 __('Builds into your site\'s active builder — EtchWP, Bricks, Elementor, or Gutenberg core (auto-detected, override anytime)', 'nibwp');
 /* translators: Skill feature: seo-pro */
 __('Bulk fixes: canonicals, robots, missing meta, image alt text', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('CSS class rules become Kirki global classes; media queries become tablet and mobile values', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Catches the namespace backslash that silently breaks every slug in JSON', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Categories with icons and colors, sample listings, Explore and Add Listing pages', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Categories, tags and brands named in the rows are made before the products', 'nibwp');
 /* translators: Skill feature: builderius-pro */
 __('Change one module by name, committed as a new version — the old one is still there', 'nibwp');
 /* translators: Skill feature: paper-pro */
@@ -165,8 +195,12 @@ __('Check stored Bricksed components against today\'s Bricks build and portabili
 __('Check stored components against today\'s build and portability rules, read-only, then fix what fails with the user\'s say-so.', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Class rules in the HTML become Mosaic universal classes; repeated styles are flagged as class candidates', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('Classic posts converted to blocks', 'nibwp');
 /* translators: Skill feature: design-skills */
 __('Color roles computed and corrected to WCAG AA before they reach a page', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Colors, sizes and fonts saved as Kirki variables and used as var(--name)', 'nibwp');
 /* translators: Skill feature: bricksed-pro */
 __('Component properties with defaults, so a section is reusable rather than a snapshot', 'nibwp');
 /* translators: Skill feature: figma-pro */
@@ -239,12 +273,18 @@ __('Create, organise and reuse your Etchedy component library through an agent',
 __('Creating a course from source material, or filling out one that exists as a title and nothing else.', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Cross-sells, upsells, grouped children and external product links', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Custom Layouts with display rules: promo bar, 404 page, in-content call to action', 'nibwp');
 /* translators: Workflow title: cpt-and-fields */
 __('Custom post type + fields', 'nibwp');
 /* translators: Skill tagline: design-skills */
 __('Decide how this site should look before anything gets built — so pages stop looking machine-made', 'nibwp');
 /* translators: Workflow summary: design-system-setup */
 __('Derive a design direction from the site you already have — palette, type scale, spacing rhythm, radii — agree it with the user, and record the brand prefix and colors so every later build references the same tokens instead of inventing values page by page.', 'nibwp');
+/* translators: Skill description: mylisting-pro */
+__('Describe the directory you want, or pick one of nine ready-made blueprints (restaurants, stays, tours, events, real estate, jobs, cars, professionals, places), and get a finished listing type: fields, a listing page with the right tabs and blocks, quick actions, the preview card, search filters, explore tabs, sorting and review categories, all derived from the fields. Its categories arrive with icons and colors, sample listings fill it, and it appears on your Explore and Add Listing pages. Import hundreds of listings from a spreadsheet with columns matched for you, addresses geocoded and images copied in. Audit any directory for listings missing from the map, stars not shown, fields nobody sees, and fix the safe ones in one go.', 'nibwp');
+/* translators: Skill description: astra-pro */
+__('Describe the site, or pick one of eight ready-made styles (business, restaurant, agency, shop, wellness, blog, SaaS, local service), and Astra gets its whole look in one go: a readable palette by role, Google fonts, buttons, container, a header and footer with a call to action and a phone menu that works, a sticky or transparent header, Custom Layouts such as a promo bar, a 404 page or a call to action inside posts, and landing pages without title or sidebar. Add ready pages (Home, About, Services, Contact) built from core blocks that follow the palette, with a menu, all from kits built into NibWP with nothing downloaded. Then audit the site for a missing phone menu, placeholder text, hard-to-read colors, remote fonts, modules left on or off, and Custom Layouts that never show, and fix the safe ones in one go.', 'nibwp');
 /* translators: Workflow title: voxel-design-card */
 __('Design a Voxel preview card', 'nibwp');
 /* translators: Skill tagline: voxel-pro */
@@ -267,6 +307,8 @@ __('Divi 4 → Divi 5 conversion with Divi’s own converter', 'nibwp');
 __('Downloadable files, download limits and expiry', 'nibwp');
 /* translators: Skill feature: paper-pro */
 __('Dry run by default — the preview tells you what would land before anything lands', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Dry run by default; every write is a Kirki version the owner can roll back', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Dry run by default; never switches the site theme; writes nothing itself', 'nibwp');
 /* translators: Skill feature: bricksed-pro; Skill feature: etchedy-pro */
@@ -279,8 +321,12 @@ __('Duplicate any component to a new name or folder without touching the origina
 __('Dynamic data tags ({post_title}, {acf:field}, etc.) when CPT context', 'nibwp');
 /* translators: Skill feature: kadence-pro */
 __('Dynamic kadence/posts suggested instead of 3+ repeated static cards', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Edit any listing type step by step: a new field lands on the page, filters and card in one go', 'nibwp');
 /* translators: Skill feature: divi-pro */
 __('Edit existing layouts surgically: one setting, one text, move, duplicate, delete, find and replace, restyle every button at once', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('Edit existing pages surgically: one setting, one text, move, duplicate, delete, find and replace, restyle every button at once', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Element validation against YOUR registry — not a static list that goes stale', 'nibwp');
 /* translators: Skill feature: bricks-pro */
@@ -297,7 +343,7 @@ __('Establishes a design-token system first: Figma Variables → ACSS var(--toke
 __('Every @tags() dynamic tag rendered against a real listing before the template is saved — no tag ships as literal text', 'nibwp');
 /* translators: Skill feature: kadence-pro */
 __('Every block gets a unique uniqueID (Kadence keys its generated CSS off it)', 'nibwp');
-/* translators: Skill feature: divi-pro */
+/* translators: Skill feature: divi-pro; Skill feature: gutenberg-pro */
 __('Every change one click from Undo in History', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Every element type, child, data key, state, breakpoint and style value checked before it is written', 'nibwp');
@@ -311,6 +357,8 @@ __('Every module and setting checked against the live Divi registry; every build
 __('Every notification email — subject, heading, recipient, extra content — and a report of the ones switched off', 'nibwp');
 /* translators: Skill feature: voxel-pro */
 __('Every overwrite keeps a restorable backup of the previous document', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Every tree checked by the same code that writes it before anything is saved', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Export products, orders or customers to CSV and get the download URL', 'nibwp');
 /* translators: Skill feature: seo-pro */
@@ -321,8 +369,12 @@ __('Feed in a design source (screenshot, HTML+CSS, or a live URL) and the agent 
 __('Figma Variables matched against your own variables by value, so a frame adopts your design system', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Figma frames read as structure — node tree, auto-layout and Variables, not a picture (needs a Figma connection)', 'nibwp');
+/* translators: Skill tagline: kirki-ecommerce-pro */
+__('Fill a Kirki eCommerce catalog from a spreadsheet or WooCommerce, set the store up from one plan, read how it is doing and ship orders in bulk', 'nibwp');
 /* translators: Skill feature: voxel-pro */
 __('Filter, field and post type keys checked against the site\'s own Voxel configuration, not guessed', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Find and replace words or links across every page and component', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Find guest orders that share an email with an account, and attach them to it', 'nibwp');
 /* translators: Workflow summary: content-cleanup */
@@ -355,20 +407,32 @@ __('Give the agent a topic, an outline, a transcript, a PDF, or a URL and it pla
 __('Global classes (Bricks-native) — BEM-prefixed, brand-scoped', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Global product attributes and their terms — the prerequisite for real variable products', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('HTML or a live page → editable core blocks', 'nibwp');
 /* translators: Skill feature: divi-pro */
 __('HTML, URL, screenshot, Figma or Paper design → native, editable Divi 5 modules', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('HTML, a URL, a screenshot or a plain brief becomes a real Kirki page', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('HTML, a URL, a screenshot or a plain brief becomes a real Mosaic page', 'nibwp');
 /* translators: Skill feature: builderius-pro */
 __('HTML, a URL, a screenshot or a plain brief becomes a valid Builderius config', 'nibwp');
 /* translators: Skill tagline: paper-pro */
 __('Hand a Paper design over to WordPress and get a native page — the agent reads the canvas locally, the skill validates every node before anything is written', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Header and footer presets with a call to action and a working phone menu', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Headers, footers, popups and templates built WITH their display conditions', 'nibwp');
 /* translators: Skill feature: tutorlms-minisite */
 __('Hero, what-you-will-learn, curriculum, instructor, pricing, FAQ, enroll CTA', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Import a product CSV with a dry run first that names every bad row', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Import products from a CSV, a file in uploads, a URL or a list, with a dry run that names every bad row', 'nibwp');
+/* translators: Skill description: kirki-ecommerce-pro */
+__('Import products from a CSV, a file, a URL or a list: every row is checked first, the categories, tags and brands it names are made, and products that already exist are skipped or updated. Move the WooCommerce store on the same site into Kirki eCommerce with its own migration. Set the store up from one plan: settings group by group with every change shown from old to new value, payment methods on or off, and the store pages. Get a short report with sales against the period before, best sellers, orders waiting and stock running out. Work the order queue: ship many orders at once with their tracking numbers, or mark them delivered.', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Inspect any page: outline, headings, alt text, dead links, phone sizes, SEO, versions', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Inspect any page: outline, missing alt, heading order, phone sizes, class and component use', 'nibwp');
 /* translators: Skill feature: builderius-pro */
@@ -377,8 +441,14 @@ __('Inspect any template or component: tree, empty modules, dynamic-data tokens,
 __('Inspect-only health check → structured Issues / Observations / Suggestions report, prioritized Critical → Note.', 'nibwp');
 /* translators: Skill feature: seo-pro */
 __('Internal-link suggestions + insertion, broken-link detection', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Large catalogs in batches that pick up where the last one stopped', 'nibwp');
 /* translators: Skill feature: design-skills */
 __('Layout sequences for 20 kinds of WordPress page, from local trade to pricing to case study', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Links between pages written as page:<slug> and turned into real URLs', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Listing page, preview card, filters, sorting and reviews derived from the fields', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Literal colors and sizes matched against variables you already defined', 'nibwp');
 /* translators: Skill feature: paper-pro */
@@ -407,6 +477,8 @@ __('Modeling new structured content with a CPT and custom fields.', 'nibwp');
 __('Modular scale ratio sanity (1.067–1.618 only)', 'nibwp');
 /* translators: Skill feature: builderius-pro */
 __('Module names validated against the module library of YOUR install, not a written list', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Move the WooCommerce store on this site in with Kirki eCommerce\'s own migration', 'nibwp');
 /* translators: Skill feature: bricks-pro */
 __('Native Bricks video element — never raw YouTube/Vimeo iframe', 'nibwp');
 /* translators: Skill feature: elementor-pro */
@@ -417,6 +489,8 @@ __('Native form element (or shortcode wrap) — never raw <form>', 'nibwp');
 __('Neutral ramp luminance gap enforcement (light/dark ≥ 80%)', 'nibwp');
 /* translators: Skill feature: design-skills */
 __('Never writes markup — it directs the builder skills rather than competing with them', 'nibwp');
+/* translators: Skill feature: gutenberg-pro */
+__('On the theme’s design system: colors, gradients, font sizes, spacing and shadows by name', 'nibwp');
 /* translators: Skill feature: seo-pro */
 __('On-page optimization for a target keyword with before/after scoring', 'nibwp');
 /* translators: Workflow summary: seo-content-pass */
@@ -437,10 +511,14 @@ __('Organise the Etchedy library', 'nibwp');
 __('Outputs structured, JSON-ready components for direct integration', 'nibwp');
 /* translators: Workflow title: page-build-standard */
 __('Page build standard', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Palette by role with a contrast check, Google fonts, buttons, container', 'nibwp');
 /* translators: Skill description: breakdance-pro */
 __('Paste HTML, drop a screenshot, share a URL or attach a Figma frame, and the agent rebuilds it as a real Breakdance page, template, header, footer, popup or global block. Every element slug and property path is checked against the registry of your install, not a documentation file — so a typo is an error message rather than a blank section. Literal colors and sizes that match variables you already defined are reported so the section follows your palette. Repeated cards are detected and turned into a loop bound to a post type. Templates are created with their display conditions, because a template with none is invisible. Existing pages can be audited against the same rules and refined one node at a time, without rebuilding work someone already did by hand. Figma frames are read from the file — node tree, auto-layout and Variables — rather than looked at as a picture, and Figma Variables are matched against yours by value so a frame adopts your design system instead of pasting hex codes; that path needs a Figma connection, and the skill says so plainly rather than quietly producing screenshot-quality output. Works on Oxygen 6 too.', 'nibwp');
 /* translators: Skill description: builderius-pro */
 __('Paste HTML, share a URL, describe a screenshot or just say what you want, and the agent builds it as a real Builderius config: a flat module map linked by parent and index, settings as {name, value}, dynamic data as [[[wp.*]]] tokens, per-module CSS on the %local% selector. Every module name is checked against the module library of this install and every setting name against the modules that actually accept it, so a typo is a message naming the module rather than a section that renders empty. Because Builderius versions content like git, the skill says where the work will land before it lands: a new version on the branch, or a new branch of its own. It reads which release is published and which commit that release froze, and refuses to overwrite a published release — naming the release it would have replaced and the commit serving it. Existing templates and components can be read back: their tree, their unknown or empty modules, their dynamic-data tokens, and whether they are carrying work nobody has released yet. One module can be changed by name without rebuilding the rest, committed as a new version so the old one is still there.', 'nibwp');
+/* translators: Skill description: kirki-pro */
+__('Paste HTML, share a URL, describe a screenshot or say what you want, and the agent builds it in Kirki as real elements: sections, containers, headings, text with bold, italic and links, buttons, images, icons, video, lists and forms. CSS becomes Kirki global classes and media queries become its tablet and mobile values. Plan a whole site in one go: colors, sizes and fonts as Kirki variables, shared classes, the site header and footer as components, every page with its SEO title and description, the home page, and links between pages that resolve to the real URLs. Repeated cards such as a team, a menu or projects become a Kirki CMS collection with typed fields and one card bound to them, so the next one is added in the CMS. Existing pages can be inspected (outline, heading order, alt text, dead links, phone sizes, missing SEO), refined element by element, searched and updated across the whole site, rolled back to an earlier version, and kept tidy by removing classes nothing uses.', 'nibwp');
 /* translators: Skill description: mosaic-pro */
 __('Paste HTML, share a URL, describe a screenshot or say what you want, and the agent builds it in Mosaic as real elements: sections, layouts, text with bold, italic and links as Mosaic stores them, buttons, images, lists, video embeds, accordions and tabs. Styles are written per breakpoint and per state (base, tablet, mobile, hover), with anything Mosaic keeps in its own structure written as CSS it validates. Class rules in the HTML become Mosaic universal classes, and a section you will reuse becomes a component placed by reference. Mosaic drops any value it does not accept without telling anyone, so every element type, child, data key, state, breakpoint and style value is checked first, and what Mosaic actually kept is read back after. Existing pages can be inspected (outline, missing alt text, heading order, desktop sizes with no phone value, styles that should be a class) and refined element by element, found by name or words, without rebuilding. Ready blueprints for hero, features, pricing, testimonials, FAQ, stats, header and footer cover the screenshot case.', 'nibwp');
 /* translators: Skill description: kadence-pro */
@@ -451,6 +529,8 @@ __('Paste raw HTML, drop a screenshot, or share a URL — the agent rebuilds it 
 __('Paste raw HTML, drop a screenshot, share a URL, or attach a Figma frame — the agent rebuilds it as a clean Bricks template or section. Loop detection turns repeated cards into a Bricks Query Loop + CPT + ACF fields. Native Bricks elements (form, video, nav-menu) replace raw <form> / <iframe> / nav HTML. Hard validator rejects unknown element names, inline styles, hardcoded colors / font-sizes outside var() fallback, missing global classes, and static text where dynamic data is available.', 'nibwp');
 /* translators: Skill description: etchwp-pro */
 __('Paste raw HTML, drop a screenshot, share a URL, or attach a Figma frame — the agent rebuilds it as a clean, brand-consistent EtchWP component. Loop detection turns repeated cards into CPT + ACF + Etch loop blocks automatically. The validator rejects clamp() font-size, hardcoded colors, raw <style> tags, and missing brand prefixes before anything persists.', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Payment methods switched on or off and missing store pages recreated', 'nibwp');
 /* translators: Skill feature: tutorlms-builder */
 __('Pedagogy + Tutor-schema validation before anything is written', 'nibwp');
 /* translators: Skill feature: bricks-pro */
@@ -509,6 +589,8 @@ __('Product images pulled straight from a URL into the media library', 'nibwp');
 __('Product tags, created and tidied in bulk', 'nibwp');
 /* translators: Skill feature: etchwp-pro */
 __('Production-grade BEM structure for clean, scalable architecture', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Products that already exist (same SKU, slug or title) are skipped or updated', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Property paths checked against each element\'s real control schema', 'nibwp');
 /* translators: Skill feature: etchedy-pro */
@@ -537,6 +619,8 @@ __('Reads private Figma files via your own account token; read-only, persisted a
 __('Reads the real Figma node tree + Variables (not a screenshot) — structure and tokens are derived, not guessed', 'nibwp');
 /* translators: Skill description: design-skills */
 __('Reads what this site already has — ACSS variables, theme.json palette and type scale, the logo — and turns it into a design direction: color roles with contrast already validated to WCAG AA, a type pairing, spacing rhythm, shape language, the layout sequence that suits this kind of page, and the specific generic defaults to refuse. Where the site says nothing, it falls back to a design catalogue seeded per site, so two installs never start from the same place. The direction is remembered, so page two matches page one. Free, on by default, and it never writes markup — it tells whichever builder skill is doing the work how the work should look.', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Ready pages from built-in kits: Home, About, Services, Contact, with a menu', 'nibwp');
 /* translators: Skill feature: kadence-pro */
 __('Real Kadence blocks only — rowlayout, column, advancedheading, singlebtn, image, infobox, iconlist, accordion, tabs, testimonials, posts, gallery…', 'nibwp');
 /* translators: Workflow summary: convert-to-breakdance */
@@ -549,6 +633,8 @@ __('Rebuild HTML, a URL, or a screenshot as native Elementor widgets via the Ele
 __('Rebuild HTML, a URL, or a screenshot as native Kadence Blocks via the Kadence Pro skill — real blocks (rowlayout/column/advancedheading/singlebtn/infobox…), correct nesting, unique IDs, attribute styling, validated + scored, persisted to a page, template, or pattern.', 'nibwp');
 /* translators: Workflow summary: convert-to-etchwp */
 __('Rebuild a page from another builder, Gutenberg, HTML, a URL, or Figma as native EtchWP — ACSS tokens, global classes, query loops, native elements, validated + parity-checked.', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Rebuild an existing listing type without touching its listings', 'nibwp');
 /* translators: Workflow summary: build-from-html */
 __('Rebuild raw HTML or a live URL as clean builder components via the EtchWP Pro / Bricks Pro skill — no inline styles, real elements, design tokens.', 'nibwp');
 /* translators: Workflow when to use: convert-to-breakdance */
@@ -569,7 +655,7 @@ __('Refine an existing course or lesson with a natural-language instruction', 'n
 __('Refine an existing layout by written instruction', 'nibwp');
 /* translators: Skill feature: voxel-pro */
 __('Refine an existing template surgically: change one setting, add a visibility rule, insert or move an element', 'nibwp');
-/* translators: Skill feature: mosaic-pro */
+/* translators: Skill feature: kirki-pro; Skill feature: mosaic-pro */
 __('Refine one element by name or by its words, without rebuilding the page', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Refine one node at a time — never rebuild a page to change a heading', 'nibwp');
@@ -583,6 +669,8 @@ __('Remembers the direction, so a whole site reads as designed rather than assem
 __('Rename and move components between folders by asking', 'nibwp');
 /* translators: Workflow summary: organise-bricksed-library; Workflow summary: organise-etchedy-library */
 __('Rename, move, duplicate and delete components safely: renames keep their id, moves copy before they delete, content is never touched by accident.', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Repeated cards (team, menu, projects) become a Kirki CMS collection with typed fields and one bound card', 'nibwp');
 /* translators: Skill feature: breakdance-pro */
 __('Repeated cards detected and planned as a loop bound to a post type', 'nibwp');
 /* translators: Skill feature: paper-pro */
@@ -591,10 +679,14 @@ __('Repeated cards detected and reported as one loop or one component — never 
 __('Research the topic + SERP → brief → outline → draft in brand voice → media + alt → SEO pass → internal links → schedule.', 'nibwp');
 /* translators: Skill feature: etchedy-pro */
 __('Responsive and accessible by default, checked before writing', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Responsive blueprints for hero, features, CTA, pricing, testimonials, FAQ, stats, contact, header and footer', 'nibwp');
 /* translators: Skill feature: mosaic-pro */
 __('Responsive blueprints for hero, features, CTA, pricing, testimonials, FAQ, stats, header and footer', 'nibwp');
 /* translators: Skill feature: elementor-pro */
 __('Responsive by default — desktop / tablet / mobile values, not desktop-only', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Restore an earlier version from Kirki\'s own history', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Resume a large import in batches instead of one request that times out', 'nibwp');
 /* translators: Skill feature: etchwp-pro */
@@ -625,6 +717,10 @@ __('Save any built component straight into an Etchedy folder', 'nibwp');
 __('Save any section built in Bricks straight into a Bricksed folder, with its global classes and Bricks components', 'nibwp');
 /* translators: Skill feature: tutorlms-minisite */
 __('Saved as a draft WordPress page linked back to the course', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Saved through Astra\'s own settings and hooks, every change undoable', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Saved through MyListing\'s own editor and field code, never raw data', 'nibwp');
 /* translators: Skill feature: builderius-pro */
 __('Says which version the work lands on: a new version on the branch, or a new branch', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
@@ -639,10 +735,14 @@ __('Section checklists for hero, navbar, footer, CTA, pricing, card grid, testim
 __('Segment the base into named groups and get counts and ids, not a dump of every record', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Send yourself a test email to check the styling and whether mail leaves the server at all', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Set the store up from one plan, every setting shown from old to new value first', 'nibwp');
 /* translators: Skill tagline: woocommerce-pro */
 __('Set up and run the whole store — taxes, shipping zones, payment gateways, webhooks, global attributes, variations, and bulk CSV import/export', 'nibwp');
 /* translators: Skill feature: builderius-pro */
 __('Setting names validated against the modules that accept them, read from Builderius own setting registry', 'nibwp');
+/* translators: Skill feature: kirki-ecommerce-pro */
+__('Ship many orders at once with tracking numbers, or mark them delivered', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Shipping zones with flat rate, free shipping and local pickup, priced per zone', 'nibwp');
 /* translators: Workflow title: site-audit-report */
@@ -655,12 +755,16 @@ __('Smart component props for flexible variants (size, style, visibility)', 'nib
 __('Someone pastes a Figma link, or wants a frame, component or library turned into a WordPress page or design system.', 'nibwp');
 /* translators: Skill feature: design-skills */
 __('Speaks your builder — Etch, Bricks, Elementor, Kadence or core blocks, with the right tokens for each', 'nibwp');
+/* translators: Skill feature: mylisting-pro */
+__('Spreadsheet import: columns matched, addresses geocoded, images copied, duplicates updated', 'nibwp');
 /* translators: Workflow when to use: full-site-build */
 __('Standing up a multi-page site from a brief or sitemap.', 'nibwp');
 /* translators: Workflow when to use: voxel-directory-build */
 __('Standing up a new listing type on a Voxel site, or rebuilding one end to end.', 'nibwp');
 /* translators: Workflow when to use: design-system-setup */
 __('Starting a site or redesign, before a run of page builds, or when a site has drifted into three greys and five spacing values.', 'nibwp');
+/* translators: Skill feature: astra-pro */
+__('Sticky and transparent header, with the Astra Pro modules they need', 'nibwp');
 /* translators: Workflow summary: save-to-etchedy-library */
 __('Store a built component in the Etchedy library so any site can reuse it — properties with defaults, nothing tied to this site, ACSS tokens, dry-run validated before it is written.', 'nibwp');
 /* translators: Workflow summary: save-to-bricksed-library */
@@ -675,6 +779,8 @@ __('Styles per breakpoint and per state: base, tablet, mobile, hover, focus', 'n
 __('Styling as Elementor controls (padding, gap, background, typography, color) — minimal custom CSS', 'nibwp');
 /* translators: Skill feature: kadence-pro */
 __('Styling as native Kadence attributes (padding, background, color, typography) — no separate CSS to write', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Tabs, sliders and lists filled from posts or the CMS, with their active states styled', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Tax classes and tax rates by country, state, postcode and city, with priorities and compound rates', 'nibwp');
 /* translators: Skill feature: builderius-pro */
@@ -699,6 +805,8 @@ __('Tidying a client\'s Bricksed library: renaming, re-filing into folders, copy
 __('Top sellers by units or by money, low stock and out of stock, coupon performance, refund rate, new customers over time', 'nibwp');
 /* translators: Skill feature: tutorlms-builder */
 __('Topics → lessons hierarchy with real lesson content', 'nibwp');
+/* translators: Skill tagline: kirki-pro */
+__('Turn HTML, URLs, screenshots or a brief into real Kirki pages and whole sites: design variables, global classes, header and footer, SEO, all checked before anything is written', 'nibwp');
 /* translators: Skill tagline: mosaic-pro */
 __('Turn HTML, URLs, screenshots or a brief into real Mosaic pages — every value checked before Mosaic can silently drop it, styles turned into Mosaic classes, repeated sections into components', 'nibwp');
 /* translators: Skill tagline: tutorlms-builder */
@@ -739,6 +847,8 @@ __('Voxel\'s own widgets, used properly — search form, post feed, map, create 
 __('WCAG AA contrast validation on heading/body pairs', 'nibwp');
 /* translators: Skill feature: woocommerce-pro */
 __('Webhooks to any URL, so the store can talk to the rest of your stack', 'nibwp');
+/* translators: Skill feature: kirki-pro */
+__('Whole-site plans can carry CMS collections and their entries, listed on any page', 'nibwp');
 /* translators: Skill feature: elementor-pro */
 __('Widget types + control ids validated against the LIVE Elementor registry on your site (nothing guessed, Pro-aware)', 'nibwp');
 /* translators: Skill feature: breakdance-pro */

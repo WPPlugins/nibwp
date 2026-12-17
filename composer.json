@@ -5,7 +5,7 @@
     "license": "GPL-2.0-or-later",
     "homepage": "https://nibwp.com",
     "require": {
-        "php": ">=8.1",
+        "php": ">=8.0",
         "automattic/jetpack-autoloader": "^5.0",
         "wordpress/mcp-adapter": "^0.5",
         "wordpress/php-mcp-schema": "^0.1"

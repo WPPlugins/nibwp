@@ -252,7 +252,7 @@ function nibwp_integration_operation_labels(array $abilities, array $declared = 
  */
 function nibwp_integrations_default_on(): array
 {
-    return ['security', 'notifications', 'migration', 'content-fetcher', 'content-planner', 'seo-advanced'];
+    return ['security', 'notifications', 'migration', 'content-fetcher', 'content-planner', 'seo-advanced', 'outrankem', 'gutenberg'];
 }
 
 function nibwp_is_integration_enabled(string $key): bool
@@ -402,6 +402,9 @@ function nibwp_is_integration_available(string $key): bool
         'bricks' => defined('BRICKS_VERSION'),
         'builderius' => function_exists('builderius_check_requirements') || post_type_exists('builderius_template'),
         'mosaic' => defined('MOSAIC_VERSION'),
+        'kirki' => defined('KIRKI_VERSION') && class_exists('Kirki\App\Supports\Facades\Page'),
+        'gutenberg' => function_exists('parse_blocks'),
+        'kirki-ecommerce' => defined('KIRKI_ECOMMERCE_VERSION'),
         'acf' => function_exists('acf_get_field_groups'),
         'jetengine' => function_exists('jet_engine'),
         'metabox' => function_exists('rwmb_meta'),
@@ -535,6 +538,11 @@ function nibwp_is_integration_available(string $key): bool
         'voxel' => class_exists('\\Voxel\\Post')
             || wp_get_theme()->get_template() === 'voxel'
             || wp_get_theme()->get_stylesheet() === 'voxel',
+        'mylisting' => class_exists('\\MyListing\\Src\\Listing_Type')
+            || wp_get_theme()->get_template() === 'my-listing',
+        'astra' => defined('ASTRA_THEME_VERSION')
+            || defined('ASTRA_EXT_VER')
+            || wp_get_theme()->get_template() === 'astra',
         'divi' => defined('ET_BUILDER_VERSION')
             || defined('ET_BUILDER_PLUGIN_VERSION')
             || function_exists('et_setup_theme')
@@ -554,6 +562,7 @@ function nibwp_is_integration_available(string $key): bool
         // otherwise read as available and every ability would then find the
         // meta and option APIs missing.
         'yoast' => defined('WPSEO_VERSION') || class_exists('WPSEO_Options'),
+        'outrankem' => defined('OUTRANKEM_VERSION') && function_exists('outrankem_rest_registry'),
         'surecart' => class_exists('SureCart') || defined('SURECART_PLUGIN_FILE'),
         // Figma is a cloud service — "available" means the user has connected an
         // account token (there is no local plugin to detect).
@@ -1171,7 +1180,7 @@ function nibwp_get_integrations(): array
             'icon' => '<svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>',
             'category' => 'page-builders',
             'abilities' => ['bricks-create-template', 'bricks-create-element', 'bricks-manage-styles'],
-            'actions' => 6,
+            'actions' => 7,
             'examples' => ['bricks-create-template', 'bricks-create-element', 'list', 'create', 'update', 'delete'],
             'plugin_name' => 'Bricks Builder',
         ],
@@ -1195,6 +1204,26 @@ function nibwp_get_integrations(): array
             'abilities' => ['mosaic-status', 'mosaic-list-themes', 'mosaic-list-templates', 'mosaic-list-components', 'mosaic-list-design', 'mosaic-list-elements', 'mosaic-get-tree', 'mosaic-create-page', 'mosaic-insert-nodes', 'mosaic-update-node', 'mosaic-delete-node', 'mosaic-create-class', 'mosaic-create-component'],
             'plugin_name' => 'Mosaic',
         ],
+        'kirki' => [
+            'name' => 'Kirki',
+            'description' => __('Build and run Kirki sites: pages from a tree of elements styled with global classes per breakpoint and state, tabs, sliders and lists filled from posts or the Kirki CMS, CMS collections and items, design variables, components, page settings and SEO, version history and restore, find and replace across every page, class clean-up and form entries. Every write is a version in Kirki’s own history.', 'nibwp'),
+            'plugin_available' => defined('KIRKI_VERSION') && class_exists('Kirki\App\Supports\Facades\Page'),
+            'enabled' => nibwp_is_integration_enabled('kirki'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>',
+            'category' => 'page-builders',
+            'abilities' => ['kirki-status', 'kirki-list-elements', 'kirki-list-pages', 'kirki-get-page', 'kirki-list-classes', 'kirki-list-components', 'kirki-render', 'kirki-save-classes', 'kirki-write-page', 'kirki-update-element', 'kirki-create-component', 'kirki-publish', 'kirki-list-versions', 'kirki-restore-version', 'kirki-duplicate-page', 'kirki-page-settings', 'kirki-header-footer', 'kirki-create-utility-page', 'kirki-save-variables', 'kirki-class-usage', 'kirki-manage-classes', 'kirki-find', 'kirki-replace-text', 'kirki-form-entries', 'kirki-cms'],
+            'plugin_name' => 'Kirki',
+        ],
+        'gutenberg' => [
+            'name' => 'Gutenberg',
+            'description' => __('Work with the block editor itself: the theme’s colors, font sizes and spacing, every registered block and its settings, any page read as a tree of blocks, patterns (synced or not), block-theme templates and template parts, and Global Styles. Writes go through WordPress, so revisions and the Site Editor’s customisations work as usual.', 'nibwp'),
+            'plugin_available' => function_exists('parse_blocks'),
+            'enabled' => nibwp_is_integration_enabled('gutenberg'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg>',
+            'category' => 'page-builders',
+            'abilities' => ['gutenberg-site', 'gutenberg-content', 'gutenberg-patterns', 'gutenberg-templates', 'gutenberg-styles'],
+            'plugin_name' => 'WordPress block editor',
+        ],
         'acf' => [
             'name' => 'ACF',
             'description' => __('CRUD field groups and fields, manage custom post types, taxonomies, options pages, and read/write field values.', 'nibwp'),
@@ -1203,7 +1232,7 @@ function nibwp_get_integrations(): array
             'icon' => '<svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm2 2h4v2H7V7zm0 4h10v2H7v-2zm0 4h10v2H7v-2z"/></svg>',
             'category' => 'custom-fields',
             'abilities' => ['acf-manage-fields', 'acf-manage-options'],
-            'actions' => 9,
+            'actions' => 11,
             'examples' => ['list_groups', 'get_group', 'create_group', 'update_group', 'delete_group', 'list_pages'],
             'plugin_name' => 'Advanced Custom Fields',
         ],
@@ -1642,6 +1671,27 @@ function nibwp_get_integrations(): array
             'abilities' => ['voxel-info', 'voxel-post-types', 'voxel-schema', 'voxel-posts', 'voxel-posts-write', 'voxel-terms', 'voxel-orders', 'voxel-plans', 'voxel-timeline', 'voxel-messages', 'voxel-templates', 'voxel-render', 'voxel-delete'],
             'plugin_name' => 'Voxel',
         ],
+        'mylisting' => [
+            'name' => 'MyListing',
+            'description' => __('Run a MyListing directory with AI — listing types (fields, single page, preview card, search forms) saved through the type editor, listings with every field type (locations, work hours, galleries, relations, terms), categories and regions with icons and colors, paid listing packages, promotions, claims, reviews and settings, plus MyListing Pro modules.', 'nibwp'),
+            'plugin_available' => class_exists('\\MyListing\\Src\\Listing_Type') || wp_get_theme()->get_template() === 'my-listing',
+            'enabled' => nibwp_is_integration_enabled('mylisting'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M9.5 9.5h5M9.5 12h3"/></svg>',
+            'category' => 'theme',
+            'abilities' => ['mylisting-info', 'mylisting-types', 'mylisting-types-write', 'mylisting-listings', 'mylisting-listings-write', 'mylisting-terms', 'mylisting-packages', 'mylisting-claims', 'mylisting-reviews', 'mylisting-settings', 'mylisting-render'],
+            'plugin_name' => 'MyListing',
+        ],
+        'astra' => [
+            'name' => 'Astra',
+            'description' => __('Run Astra and Astra Pro with AI — a whole design or header and footer in one call, any theme setting by key, Pro modules, Custom Layouts with display rules, mega menus, per-page settings in bulk, white label, and site kits built into NibWP: a design, header, footer and ready pages in one go, with nothing downloaded from any server.', 'nibwp'),
+            'plugin_available' => defined('ASTRA_THEME_VERSION') || defined('ASTRA_EXT_VER') || wp_get_theme()->get_template() === 'astra',
+            'enabled' => nibwp_is_integration_enabled('astra'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M12 3 4 21h3.2l1.7-4h6.2l1.7 4H20L12 3z"/><path d="M10.2 13.8 12 9.6l1.8 4.2"/></svg>',
+            'category' => 'theme',
+            'abilities' => ['astra-info', 'astra-design', 'astra-header-footer', 'astra-settings', 'astra-modules', 'astra-layouts', 'astra-page-settings', 'astra-mega-menu', 'astra-white-label', 'astra-templates'],
+            'examples' => ['astra-info', 'apply', 'presets', 'create', 'list', 'get'],
+            'plugin_name' => 'Astra',
+        ],
         'divi' => [
             'name' => 'Divi',
             'description' => __('Control Divi (theme or Builder plugin) — per-post builder content (Divi 4 shortcode + Divi 5 serialized), theme options, the Global Color palette, the Divi Library, the Theme Builder, global module presets, and the Role Editor.', 'nibwp'),
@@ -1725,6 +1775,27 @@ function nibwp_get_integrations(): array
             'actions' => 14,
             'examples' => ['yoast-info', 'get', 'set', 'get', 'set', 'get'],
             'plugin_name' => 'Yoast SEO',
+        ],
+        'outrankem' => [
+            'name' => 'Outrankem',
+            'description' => __('Connect your AI to Outrankem, NibWP’s SEO add-on: one tool for every Outrankem area, from rank tracking, site audits, Search Console analytics and keyword research to local SEO, AI search visibility, links, redirects, schema, content and reports, plus page SEO, settings, approvals and the site memory. Every action follows Outrankem’s own approval rules and change log.', 'nibwp'),
+            'plugin_available' => nibwp_is_integration_available('outrankem'),
+            'enabled' => nibwp_is_integration_enabled('outrankem'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+            'category' => 'seo',
+            'abilities' => ['outrankem-status', 'outrankem-page-seo', 'outrankem-update-page-seo', 'outrankem-settings', 'outrankem-find-content', 'outrankem-background-jobs', 'outrankem-propose-changes', 'outrankem-site-memory', 'outrankem-wait-for-request', 'outrankem-reply', 'outrankem-ask-person', 'outrankem-dashboard', 'outrankem-insights', 'outrankem-focus-pages', 'outrankem-visual-brain', 'outrankem-page-inspector', 'outrankem-activity', 'outrankem-search-appearance', 'outrankem-schema', 'outrankem-social', 'outrankem-image-seo', 'outrankem-links', 'outrankem-redirects', 'outrankem-sitemaps-robots', 'outrankem-instant-indexing', 'outrankem-bulk-editor', 'outrankem-local-seo', 'outrankem-product-seo', 'outrankem-site-audit', 'outrankem-performance', 'outrankem-crawler-monitor', 'outrankem-seo-monitor', 'outrankem-analytics', 'outrankem-keyword-research', 'outrankem-rank-tracker', 'outrankem-ai-search', 'outrankem-competitors', 'outrankem-backlinks', 'outrankem-content', 'outrankem-split-testing', 'outrankem-reports', 'outrankem-workflows', 'outrankem-recipes', 'outrankem-ai-jobs', 'outrankem-setup'],
+            'actions' => function_exists('outrankem_rest_registry') ? count(outrankem_rest_registry('views')) + count(outrankem_rest_registry('tables')) + count(outrankem_rest_registry('actions')) + 11 : 0,
+            'plugin_name' => 'Outrankem',
+        ],
+        'kirki-ecommerce' => [
+            'name' => 'Kirki eCommerce',
+            'description' => __('Run a Kirki eCommerce store: products and variants, categories, brands, tags, collections and attributes, orders with shipping, tracking and refunds, customers, coupons, sales reports, and every store setting from tax and shipping to currencies, payments and emails, and moving a WooCommerce store in, all through Kirki eCommerce’s own checks.', 'nibwp'),
+            'plugin_available' => defined('KIRKI_ECOMMERCE_VERSION'),
+            'enabled' => nibwp_is_integration_enabled('kirki-ecommerce'),
+            'icon' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+            'category' => 'ecommerce',
+            'abilities' => ['kirki-shop-status', 'kirki-shop-products', 'kirki-shop-catalog', 'kirki-shop-orders', 'kirki-shop-customers', 'kirki-shop-coupons', 'kirki-shop-analytics', 'kirki-shop-settings', 'kirki-shop-migrate'],
+            'plugin_name' => 'Kirki eCommerce',
         ],
         'surecart' => [
             'name' => 'SureCart',
@@ -1820,7 +1891,7 @@ function nibwp_get_integrations(): array
             'icon' => '<svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>',
             'category' => 'page-builders',
             'abilities' => ['etchwp-manage-blocks', 'etchwp-manage-fields', 'etchwp-manage-styles', 'etchwp-manage-assets'],
-            'actions' => 15,
+            'actions' => 17,
             'examples' => ['list', 'get', 'create', 'update', 'delete', 'list_groups'],
             'plugin_name' => 'EtchWP',
         ],
@@ -2714,13 +2785,14 @@ function nibwp_render_integrations_page(): void
         // client (NIBWP_LICENSE_CLIENT_LOADED), at which point the full list
         // is shown with per-card unlock state.
         $pro_integration_keys = [
-            'elementor', 'elementor-addons', 'bricks', 'rometheme', 'wpb-addons', 'mega-elements', 'lastudio-kit', 'htmega', 'move-addons', 'ht-slider', 'elementinvader', 'anywhere-elementor', 'unlimited-elements', 'qi-addons', 'plus-addons', 'jeg-kit', 'addon-elements', 'royal-addons', 'premium-addons', 'happy-addons', 'elementskit', 'eael', 'hfe', 'builderius', 'mosaic', 'etchwp', 'etchedy', 'bricksed', 'automaticcss',
+            'elementor', 'elementor-addons', 'bricks', 'rometheme', 'wpb-addons', 'mega-elements', 'lastudio-kit', 'htmega', 'move-addons', 'ht-slider', 'elementinvader', 'anywhere-elementor', 'unlimited-elements', 'qi-addons', 'plus-addons', 'jeg-kit', 'addon-elements', 'royal-addons', 'premium-addons', 'happy-addons', 'elementskit', 'eael', 'hfe', 'builderius', 'mosaic', 'kirki', 'gutenberg', 'etchwp', 'etchedy', 'bricksed', 'automaticcss',
             'acf', 'jetengine', 'metabox', 'pods', 'acpt', 'ase',
-            'fluentcrm', 'fluentcart', 'fluentaffiliate', 'edd', 'forms',
+            'fluentcrm', 'fluentcart', 'fluentaffiliate', 'edd', 'kirki-ecommerce', 'forms',
             'directorist',
             'learndash', 'lifterlms', 'memberpress', 'tutorlms',
             'buddypress', 'events', 'givewp',
             'redirection', 'tablepress', 'translatepress', 'wpml',
+            'outrankem',
             'thirstyaffiliates',
             'ultimate-member',
             'wp-mail-smtp',
@@ -2750,7 +2822,7 @@ function nibwp_render_integrations_page(): void
             'everest-forms',
             'mailpoet',
             'seo', 'wp-job-manager',
-            'generatepress', 'kadence', 'divi', 'voxel',
+            'generatepress', 'kadence', 'divi', 'voxel', 'mylisting', 'astra',
             'fluentcommunity', 'fluentsmtp',
             'seopress', 'slimseo', 'surecart',
         ];

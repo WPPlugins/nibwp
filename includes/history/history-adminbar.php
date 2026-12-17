@@ -26,7 +26,7 @@ add_action('admin_post_nibwp_history_pause', static function (): void {
 
 foreach (['admin_enqueue_scripts', 'wp_enqueue_scripts'] as $nibwp_hc_hook) {
     add_action($nibwp_hc_hook, static function (): void {
-        if (!is_admin_bar_showing() || !current_user_can('manage_options')) {
+        if (!is_admin_bar_showing() || !current_user_can('manage_options') || get_option('nibwp_history_adminbar', '1') !== '1') {
             return;
         }
         wp_add_inline_style('admin-bar', '#wpadminbar #wp-admin-bar-nibwp-ai-changes>.ab-item{display:flex!important;align-items:center;gap:6px}'
@@ -54,7 +54,7 @@ function nibwp_history_admin_bar(WP_Admin_Bar $bar): void
 {
     global $wpdb;
 
-    if (!current_user_can('manage_options') || !function_exists('nibwp_history_sets')) {
+    if (!current_user_can('manage_options') || !function_exists('nibwp_history_sets') || get_option('nibwp_history_adminbar', '1') !== '1') {
         return;
     }
     $recent = (array) $wpdb->get_results("SELECT id, ability, summary, undo_state, created_at FROM {$wpdb->prefix}nibwp_audit_log WHERE change_count > 0 ORDER BY id DESC LIMIT 20", ARRAY_A);

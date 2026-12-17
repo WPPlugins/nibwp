@@ -1229,6 +1229,7 @@ function nibwp_builder_output_lines(): array
         'kadence-blocks/kadence-blocks.php' => ['Kadence Blocks', 'kadence-pro'],
         'builderius/builderius.php' => ['Builderius', 'builderius-pro'],
         'mosaic/mosaic.php' => ['Mosaic', 'mosaic-pro'],
+        'kirki/kirki.php' => ['Kirki', 'kirki-pro'],
     ];
 
     $found = [];
@@ -1426,11 +1427,12 @@ function nibwp_render_admin_header(): void
             'items' => nibwp_studio_nav_items(),
         ],
         [
-            'section' => __('DATA', 'nibwp'),
+            'section' => __('DATA & SAFETY', 'nibwp'),
             'items' => [
                 ['slug' => 'nibwp-memory', 'label' => __('Memory', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1.5"/><path d="M6 2v14M12 2v14M3 9h12"/></svg>'],
-                ['slug' => 'nibwp-history', 'label' => __('History', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2h8a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5v-11A1.5 1.5 0 015 2z"/><path d="M7 6h4M7 9h4M7 12h2"/></svg>'],
                 ['slug' => 'nibwp-sandbox', 'label' => __('Sandbox', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="1.5"/><rect x="6.5" y="6.5" width="5" height="5" rx="0.5"/></svg>'],
+                ['slug' => 'nibwp-safety', 'label' => __('Safety', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9 1.8 3 4v4.6c0 3.6 2.6 6.6 6 7.6 3.4-1 6-4 6-7.6V4L9 1.8z"/><path d="m6.4 9 1.8 1.8L11.6 7.4" stroke-linecap="round"/></svg>'],
+                ['slug' => 'nibwp-history', 'label' => __('History', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2h8a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5v-11A1.5 1.5 0 015 2z"/><path d="M7 6h4M7 9h4M7 12h2"/></svg>'],
             ],
         ],
         [
@@ -2311,6 +2313,7 @@ function nibwp_render_admin_footer(): void
         ['label' => __('Jobs', 'nibwp'), 'desc' => __('Outcome jobs, run now or schedule, approvals inbox, plain-English reports', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-jobs'), 'icon' => $icon('<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/>')],
         ['label' => __('Memory', 'nibwp'), 'desc' => __('Cross-session AI memory entries, store recall', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-memory'), 'icon' => $icon('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M16 2v20M4 12h16"/>')],
         ['label' => __('History', 'nibwp'), 'desc' => __('What AI tools changed on your site', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-history'), 'icon' => $icon('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>')],
+        ['label' => __('Safety', 'nibwp'), 'desc' => __('Protected actions, safety net and approvals', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-safety'), 'icon' => $icon('<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/><path d="m9 12 2 2 4-4"/>')],
         ['label' => __('Sandbox', 'nibwp'), 'desc' => __('AI-generated PHP files manage', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-sandbox'), 'icon' => $icon('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>')],
         ['label' => __('Settings', 'nibwp'), 'desc' => __('Rate limits security content safety audit', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-settings'), 'icon' => $icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>')],
         ['label' => __('Enable MCP', 'nibwp'), 'desc' => __('Turn on AI Abilities activate', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-connect'), 'icon' => $icon('<path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>')],
@@ -2794,13 +2797,13 @@ function nibwp_render_admin_footer(): void
             var btn = e.target.closest('.nw-confirm-delete');
             if(!btn) return;
             e.preventDefault();
-            var name = btn.getAttribute('data-name') || '';
+            var name = (btn.getAttribute('data-name') || '').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
             window.nibwpConfirm({
                 url: btn.getAttribute('data-url') || btn.href,
                 message: <?php
                     /* translators: %s: name of the item being deleted, or "this item" */
                     echo wp_json_encode(__('This will permanently delete %s. This cannot be undone.', 'nibwp'));
-                ?>.replace('%s', name ? '<code>' + name + '</code>' : <?php echo wp_json_encode(__('this item', 'nibwp')); ?>)
+                ?>.replace('%s', function(){ return name ? '<code>' + name + '</code>' : <?php echo wp_json_encode(__('this item', 'nibwp')); ?>; })
             });
         });
     })();
@@ -2891,6 +2894,7 @@ function nibwp_render_admin_footer(): void
                 ['title' => __('Storing project conventions', 'nibwp'), 'desc' => __('Save coding style, palette, APIs', 'nibwp'), 'page' => 'nibwp-memory'],
                 ['title' => __('How History works', 'nibwp'), 'desc' => __('What AI tools changed, and what it was before', 'nibwp'), 'page' => 'nibwp-history'],
                 ['title' => __('How long History keeps changes', 'nibwp'), 'desc' => __('History, Settings tab', 'nibwp'), 'page' => 'nibwp-history'],
+                ['title' => __('How Safety works', 'nibwp'), 'desc' => __('Protected actions, safety net and approvals', 'nibwp'), 'page' => 'nibwp-safety'],
             ],
         ],
         'sandbox' => [

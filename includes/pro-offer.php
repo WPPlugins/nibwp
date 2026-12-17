@@ -150,6 +150,46 @@ function nibwp_render_workflows_teaser(): void
     <?php
 }
 
+/* -------------------------------------------------------- sandbox preview -- */
+
+/** Copies without the sandbox loader still show what the Sandbox is, locked. */
+function nibwp_render_sandbox_teaser(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    if (function_exists('nibwp_render_admin_header')) {
+        nibwp_render_admin_header();
+    }
+    $examples = [
+        [__('Custom code without a plugin', 'nibwp'), __('Your AI writes small PHP files for shortcodes, post types and tweaks, each in its own file you can read.', 'nibwp')],
+        [__('Edit in the browser', 'nibwp'), __('Open any file, change it with syntax highlighting, and save. Every save is checked for PHP errors first.', 'nibwp')],
+        [__('Switch off in one click', 'nibwp'), __('Disable, enable or delete a file from the list. New files start disabled until you turn them on.', 'nibwp')],
+        [__('Safe mode', 'nibwp'), __('If a file breaks the site while loading, the sandbox switches itself off and tells you which file it was.', 'nibwp')],
+    ];
+    ?>
+    <div class="wrap nibwp-wrap">
+        <div class="nibwp-page-header">
+            <div>
+                <h1><?php esc_html_e('Sandbox', 'nibwp'); ?> <span class="nw-offer-pill">PRO</span></h1>
+                <p class="nibwp-subtitle"><?php esc_html_e('The PHP your AI writes for this site, kept in its own folder where you can read, edit, switch off or delete each file.', 'nibwp'); ?></p>
+            </div>
+        </div>
+        <?php nibwp_offer_hero(); ?>
+        <div class="nw-offer-wf-grid">
+            <?php foreach ($examples as [$title, $text]): ?>
+                <div class="nw-offer-wf" data-nibwp-offer="<?php esc_attr_e('Sandbox', 'nibwp'); ?>">
+                    <span class="nw-offer-wf__lock"><?php echo nibwp_offer_lock_svg(16); ?></span>
+                    <h3><?php echo esc_html($title); ?></h3>
+                    <p><?php echo esc_html($text); ?></p>
+                    <?php echo nibwp_offer_link(__('Sandbox', 'nibwp')); ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php
+}
+
 /* ------------------------------------------------------------ the lightbox -- */
 
 function nibwp_offer_on_nibwp_screen(): bool

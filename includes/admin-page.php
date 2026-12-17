@@ -102,6 +102,11 @@ function nibwp_render_sandbox_page()
     if (!current_user_can('manage_options')) {
         return;
     }
+    if (isset($_GET['edit']) && function_exists('nibwp_render_sandbox_editor')) {
+        nibwp_render_sandbox_editor();
+        return;
+    }
+    $can_edit = function_exists('nibwp_sandbox_can_edit') && nibwp_sandbox_can_edit();
 
     $result_message = match ($_GET['nibwp_result'] ?? null) {
         'delete' => __('File deleted.', 'nibwp'),
@@ -121,7 +126,7 @@ function nibwp_render_sandbox_page()
     $disabled_count = 0;
 
     foreach ($files as $file) {
-        if (is_dir($sandbox_dir . $file)) {
+        if (str_starts_with($file, '.') || is_dir($sandbox_dir . $file)) {
             continue;
         }
         $path = $sandbox_dir . $file;
@@ -155,6 +160,11 @@ function nibwp_render_sandbox_page()
                     '<code>wp-content/nibwp-sandbox/</code>',
                 ); ?></p>
             </div>
+            <?php if ($can_edit): ?>
+                <div class="nibwp-page-actions">
+                    <a class="nibwp-btn-primary" href="<?php echo esc_url($base_url . '&edit=new'); ?>"><?php esc_html_e('New file', 'nibwp'); ?></a>
+                </div>
+            <?php endif; ?>
         </div>
 
         <?php if ($result_message !== null): ?>
@@ -283,10 +293,15 @@ function nibwp_render_sandbox_page()
                                     <span><?php esc_html_e('Disable', 'nibwp'); ?></span>
                                 <?php endif; ?>
                             </a>
-                            <button type="button" class="nw-action-btn nw-sandbox-view" data-file="<?php echo esc_attr($file); ?>" title="<?php esc_attr_e('View file contents', 'nibwp'); ?>">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                <span><?php esc_html_e('View', 'nibwp'); ?></span>
-                            </button>
+                            <a href="<?php echo esc_url($base_url . '&edit=' . rawurlencode($file)); ?>" class="nw-action-btn" title="<?php echo $can_edit ? esc_attr__('Edit file', 'nibwp') : esc_attr__('View file contents', 'nibwp'); ?>">
+                                <?php if ($can_edit): ?>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+                                    <span><?php esc_html_e('Edit', 'nibwp'); ?></span>
+                                <?php else: ?>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span><?php esc_html_e('View', 'nibwp'); ?></span>
+                                <?php endif; ?>
+                            </a>
                             <a href="#" class="nw-action-btn is-danger nw-confirm-delete" data-url="<?php echo esc_url($delete_url); ?>" data-name="<?php echo esc_attr($file); ?>" title="<?php esc_attr_e('Delete file permanently', 'nibwp'); ?>">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                                 <span><?php esc_html_e('Delete', 'nibwp'); ?></span>
@@ -296,46 +311,9 @@ function nibwp_render_sandbox_page()
                 <?php endforeach; ?>
             </div>
 
-
-            <!-- Code viewer modal -->
-            <div class="nw-palette" id="nw-sandbox-viewer" style="display:none;">
-                <div class="nw-palette__backdrop" onclick="document.getElementById('nw-sandbox-viewer').style.display='none'"></div>
-                <div class="nw-palette__panel" style="max-width:800px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--nw-border);">
-                        <strong id="nw-sandbox-viewer-title" style="font-size:14px;"></strong>
-                        <button type="button" class="button button-small" onclick="document.getElementById('nw-sandbox-viewer').style.display='none'">&times;</button>
-                    </div>
-                    <div style="max-height:60vh; overflow:auto;">
-                        <pre id="nw-sandbox-viewer-code" style="background:var(--nw-surface-2); color:var(--nw-text); padding:16px; margin:0; font-family:var(--nw-mono); font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-all;"></pre>
-                    </div>
-                </div>
-            </div>
         <?php endif; ?>
     </div>
 
-    <script>
-    (function(){
-        /* File code viewer */
-        var fileContents = <?php
-            $contents = [];
-            foreach ($file_data as $fd) {
-                $raw = file_get_contents($fd['path']);
-                $contents[$fd['name']] = $raw !== false ? $raw : __('(Could not read file)', 'nibwp');
-            }
-            echo wp_json_encode($contents);
-        ?>;
-
-        document.querySelectorAll('.nw-sandbox-view').forEach(function(btn){
-            btn.addEventListener('click', function(){
-                var file = btn.getAttribute('data-file');
-                var viewer = document.getElementById('nw-sandbox-viewer');
-                document.getElementById('nw-sandbox-viewer-title').textContent = file;
-                document.getElementById('nw-sandbox-viewer-code').textContent = fileContents[file] || '';
-                viewer.style.display = 'flex';
-            });
-        });
-    })();
-    </script>
     <?php
     nibwp_render_admin_footer();
 }

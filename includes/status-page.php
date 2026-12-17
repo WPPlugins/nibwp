@@ -196,7 +196,7 @@ function nibwp_status_render_results(array $run): void
                     <?php if (!empty($culprit['fix'])): ?>
                         <ol class="nw-status-steps">
                             <?php foreach ((array) $culprit['fix'] as $step): ?>
-                                <li><?php echo esc_html((string) $step); ?></li>
+                                <li><?php echo wp_kses((string) $step, ['a' => ['href' => []]]); ?></li>
                             <?php endforeach; ?>
                         </ol>
                     <?php endif; ?>
@@ -280,7 +280,7 @@ function nibwp_status_render_results(array $run): void
                             <?php if (!empty($check['fix'])): ?>
                                 <ul class="nw-status-fix">
                                     <?php foreach ((array) $check['fix'] as $step): ?>
-                                        <li><?php echo esc_html((string) $step); ?></li>
+                                        <li><?php echo wp_kses((string) $step, ['a' => ['href' => []]]); ?></li>
                                     <?php endforeach; ?>
                                 </ul>
                             <?php endif; ?>

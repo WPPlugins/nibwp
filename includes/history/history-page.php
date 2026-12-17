@@ -36,6 +36,19 @@ add_action('admin_post_nibwp_history_settings', static function (): void {
             update_option($key, max(1, min(3650, absint($_POST[$key]))), false);
         }
     }
+    update_option('nibwp_history_adminbar', empty($_POST['nibwp_history_adminbar']) ? '0' : '1');
+    wp_safe_redirect(add_query_arg(['page' => 'nibwp-history', 'tab' => 'settings', 'saved' => '1'], admin_url('admin.php')));
+    exit;
+});
+
+// Its own handler, not a branch of the History one: each form posts only its own
+// fields, and an unticked box is simply absent, so a shared handler would switch
+// these off every time the retention days were saved.
+add_action('admin_post_nibwp_safety_settings', static function (): void {
+    if (!current_user_can('manage_options')) {
+        wp_die(esc_html__('You are not allowed to change these settings.', 'nibwp'), '', ['response' => 403]);
+    }
+    check_admin_referer('nibwp_safety_settings');
     if (defined('NIBWP_PREMIUM_AVAILABLE')) {
         foreach (['check', 'rollback', 'alerts'] as $which) {
             update_option('nibwp_history_safety_' . $which, empty($_POST['nibwp_history_safety_' . $which]) ? '' : '1', false);
@@ -48,7 +61,7 @@ add_action('admin_post_nibwp_history_settings', static function (): void {
             update_option('nibwp_history_approve', array_values(array_intersect(array_keys(nibwp_guard_kind_labels()), $kinds)), false);
         }
     }
-    wp_safe_redirect(add_query_arg(['page' => 'nibwp-history', 'tab' => 'settings', 'saved' => '1'], admin_url('admin.php')));
+    wp_safe_redirect(add_query_arg(['page' => 'nibwp-safety', 'saved' => '1'], admin_url('admin.php')));
     exit;
 });
 
@@ -831,8 +844,47 @@ function nibwp_history_render_settings(bool $saved): void
             <div><input type="number" id="nw-hi-trail" name="nibwp_history_trail_days" min="1" max="3650" value="<?php echo esc_attr((string) nibwp_history_retention_days('trail')); ?>"> <?php esc_html_e('days', 'nibwp'); ?></div>
             <p class="nw-hi-help"><?php esc_html_e('Which tool did what, and when. Kept longer because it takes little space.', 'nibwp'); ?></p>
         </div>
+        <label class="nw-hi-check"><input type="checkbox" name="nibwp_history_adminbar" value="1" <?php checked(get_option('nibwp_history_adminbar', '1') === '1'); ?>> <?php esc_html_e('Show AI changes in the top bar', 'nibwp'); ?></label>
         <p class="nw-hi-help"><?php esc_html_e('Entries can’t be edited or removed by hand. They leave History only when they get older than these limits.', 'nibwp'); ?></p>
-        <?php $pro = defined('NIBWP_PREMIUM_AVAILABLE'); ?>
+        <p class="nw-hi-help"><?php esc_html_e('The safety net and Ask me first are on the Safety page.', 'nibwp'); ?> <a href="<?php echo esc_url(admin_url('admin.php?page=nibwp-safety')); ?>"><?php esc_html_e('Open Safety', 'nibwp'); ?></a></p>
+        <button type="submit" class="nibwp-btn-primary"><?php esc_html_e('Save', 'nibwp'); ?></button>
+    </form>
+    <?php
+}
+
+/**
+ * The Safety screen: what AI tools are always refused, the safety net and
+ * Ask me first. History says what happened; this sets the rules. Held calls
+ * are approved in History, where they show up next to everything else the
+ * tool did. The options keep their nibwp_history_* names so sites keep their
+ * choices.
+ */
+function nibwp_render_safety_page(): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $saved = isset($_GET['saved']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only
+    $pro = defined('NIBWP_PREMIUM_AVAILABLE');
+    $protected = ['admin_email', 'address', 'register', 'default_role', 'promote', 'demote', 'admin_password', 'admin_login', 'admin_delete', 'app_passwords', 'roles', 'nibwp_off', 'own', 'own_files'];
+    if (is_multisite()) {
+        $protected[] = 'super_admin';
+    }
+    nibwp_render_admin_header();
+    ?>
+    <div class="wrap nibwp-wrap nw-hi">
+        <div class="nibwp-page-header">
+            <div>
+                <h1><?php esc_html_e('Safety', 'nibwp'); ?></h1>
+                <p class="nibwp-subtitle"><?php esc_html_e('What AI tools may never do, what NibWP checks, and what waits for your approval.', 'nibwp'); ?></p>
+            </div>
+        </div>
+        <?php if ($saved): ?>
+            <div class="nw-hi-saved" role="status"><?php esc_html_e('Saved.', 'nibwp'); ?></div>
+        <?php endif; ?>
+    <form class="nw-hi-settings" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="nibwp_safety_settings">
+        <?php wp_nonce_field('nibwp_safety_settings'); ?>
         <fieldset class="nw-hi-safety<?php echo $pro ? '' : ' is-locked'; ?>">
             <legend><?php esc_html_e('Safety net', 'nibwp'); ?></legend>
             <p class="nw-hi-help"><?php esc_html_e('When an AI tool runs code or changes plugins, the theme or PHP files, NibWP keeps a restore point and checks that the site still loads.', 'nibwp'); ?></p>
@@ -855,7 +907,7 @@ function nibwp_history_render_settings(bool $saved): void
             <legend><?php esc_html_e('Ask me first', 'nibwp'); ?></legend>
             <label class="nw-hi-check"><input type="checkbox" name="nibwp_history_guard" value="1" <?php checked($pro && function_exists('nibwp_guard_on') && nibwp_guard_on()); ?> <?php disabled(!$pro); ?>> <strong><?php esc_html_e('Turn on access levels and approvals', 'nibwp'); ?></strong></label>
             <p class="nw-hi-help"><?php esc_html_e('Off by default. While off, every tool has full access and nothing waits for you.', 'nibwp'); ?></p>
-            <p class="nw-hi-help"><?php esc_html_e('AI tools run their changes straight away, and you can undo them here. For the kinds you tick, NibWP holds the call until you approve it on this screen. Held calls expire after a day.', 'nibwp'); ?></p>
+            <p class="nw-hi-help"><?php esc_html_e('AI tools run their changes straight away, and you can undo them in History. For the kinds you tick, NibWP holds the call until you approve it in History. Held calls expire after a day.', 'nibwp'); ?></p>
             <?php
             $kinds = function_exists('nibwp_guard_kind_labels') ? nibwp_guard_kind_labels() : [
                 'code' => __('Run code', 'nibwp'),
@@ -875,7 +927,21 @@ function nibwp_history_render_settings(bool $saved): void
                 <p class="nw-hi-help"><?php esc_html_e('Part of NibWP Pro.', 'nibwp'); ?> <a href="<?php echo esc_url(defined('NIBWP_FREE_NOTICE_PRO_URL') ? NIBWP_FREE_NOTICE_PRO_URL : 'https://nibwp.com/pricing/'); ?>" target="_blank" rel="noopener"><?php esc_html_e('Get Pro', 'nibwp'); ?></a></p>
             <?php endif; ?>
         </fieldset>
-        <button type="submit" class="nibwp-btn-primary"><?php esc_html_e('Save', 'nibwp'); ?></button>
+        <fieldset class="nw-hi-safety">
+            <legend><?php esc_html_e('Always on', 'nibwp'); ?></legend>
+            <p class="nw-hi-help"><?php esc_html_e('However an AI tool tries, NibWP refuses these. You can still do them yourself in wp-admin.', 'nibwp'); ?></p>
+            <ul class="nw-hi-protected">
+                <?php foreach ($protected as $what):
+                    $nb_label = nibwp_history_block_label($what);
+                    ?>
+                    <li><?php echo esc_html(mb_strtoupper(mb_substr($nb_label, 0, 1)) . mb_substr($nb_label, 1)); ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </fieldset>
+        <?php if ($pro): ?>
+            <button type="submit" class="nibwp-btn-primary"><?php esc_html_e('Save', 'nibwp'); ?></button>
+        <?php endif; ?>
     </form>
+    </div>
     <?php
 }

@@ -118,13 +118,13 @@ if (!function_exists('nibwp_premium_integrations')) {
     {
         return [
             // Page builders & frameworks.
-            'elementor', 'elementor-addons', 'bricks', 'rometheme', 'wpb-addons', 'mega-elements', 'lastudio-kit', 'htmega', 'move-addons', 'ht-slider', 'elementinvader', 'anywhere-elementor', 'unlimited-elements', 'qi-addons', 'plus-addons', 'jeg-kit', 'addon-elements', 'royal-addons', 'premium-addons', 'happy-addons', 'elementskit', 'eael', 'hfe', 'builderius', 'etchwp', 'automaticcss', 'breakdance', 'mosaic',
+            'elementor', 'elementor-addons', 'bricks', 'rometheme', 'wpb-addons', 'mega-elements', 'lastudio-kit', 'htmega', 'move-addons', 'ht-slider', 'elementinvader', 'anywhere-elementor', 'unlimited-elements', 'qi-addons', 'plus-addons', 'jeg-kit', 'addon-elements', 'royal-addons', 'premium-addons', 'happy-addons', 'elementskit', 'eael', 'hfe', 'builderius', 'etchwp', 'automaticcss', 'breakdance', 'mosaic', 'kirki', 'gutenberg',
             // Design tools.
             'figma', 'paper', 'etchedy', 'bricksed',
             // Custom fields & content types.
             'acf', 'jetengine', 'metabox', 'pods', 'acpt', 'ase',
             // CRM / e-commerce add-ons (WooCommerce stays free).
-            'fluentcrm', 'fluentcart', 'fluentaffiliate', 'edd', 'surecart',
+            'fluentcrm', 'fluentcart', 'fluentaffiliate', 'edd', 'surecart', 'kirki-ecommerce',
             // Community & email delivery.
             'fluentcommunity', 'fluentsmtp',
             // Directory / classifieds.
@@ -166,11 +166,11 @@ if (!function_exists('nibwp_premium_integrations')) {
             'everest-forms',
             'mailpoet',
             // SEO.
-            'seo', 'seopress', 'slimseo', 'rankmath', 'yoast',
+            'seo', 'seopress', 'slimseo', 'rankmath', 'yoast', 'outrankem',
             // Recruitment.
             'wp-job-manager',
             // Themes.
-            'generatepress', 'kadence', 'voxel',
+            'generatepress', 'kadence', 'voxel', 'mylisting', 'astra',
             // Page builders (theme-coupled).
             'divi',
         ];

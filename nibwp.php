@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Plugin Name: NIBWP
  * Plugin URI: https://www.nibwp.com
  * Description: Turns your WordPress site into a Model Context Protocol (MCP) server so AI agents like Claude Code and ChatGPT can read posts, terms, users, media, options, search, and a key-value memory store through a standard, permissioned interface. Documentation and guides at <a href="https://www.nibwp.com">nibwp.com</a>.
- * Version: 2.0.0
+ * Version: 2.1.0
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Author: NIBWP
@@ -33,7 +33,7 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-define(constant_name: 'NIBWP_VERSION', value: '2.0.0');
+define(constant_name: 'NIBWP_VERSION', value: '2.1.0');
 define(constant_name: 'NIBWP_MAX_EXECUTION_TIME', value: 30);
 define('NIBWP_PLUGIN_FILE', __FILE__);
 define('NIBWP_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -357,6 +357,8 @@ add_action('rest_api_init', callback: 'nibwp_register_missing_mcp_endpoint', pri
 
 require_once __DIR__ . '/includes/admin-styles.php';
 require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/redirects.php';
+require_once __DIR__ . '/includes/abilities/schema-types.php';
 require_once __DIR__ . '/includes/i18n.php';
 require_once __DIR__ . '/includes/acss-settings.php';
 require_once __DIR__ . '/includes/design-system.php';
@@ -489,7 +491,7 @@ add_filter('admin_body_class', static function (string $classes): string {
 /** Slugs of NIBWP's own admin pages (shared by the body-class + notice-hoist hooks). */
 function nibwp_admin_page_slugs(): array
 {
-    return ['nibwp-dashboard', 'nibwp-how-to', 'nibwp-connect', 'nibwp', 'nibwp-sandbox', 'nibwp-integrations', 'nibwp-workflows', 'nibwp-memory', 'nibwp-history', 'nibwp-affiliate', 'nibwp-settings', 'nibwp-skills', 'nibwp-license', 'nibwp-status', 'nibwp-user-access'];
+    return ['nibwp-dashboard', 'nibwp-how-to', 'nibwp-connect', 'nibwp', 'nibwp-sandbox', 'nibwp-integrations', 'nibwp-workflows', 'nibwp-memory', 'nibwp-history', 'nibwp-safety', 'nibwp-affiliate', 'nibwp-settings', 'nibwp-skills', 'nibwp-license', 'nibwp-status', 'nibwp-user-access'];
 }
 
 /**
@@ -723,6 +725,16 @@ add_action('admin_menu', static function () {
         callback: 'nibwp_render_memory_page',
     );
 
+    // Safety: what AI tools are refused, the safety net and Ask me first.
+    add_submenu_page(
+        parent_slug: $nibwp_parent('nibwp-safety'),
+        page_title: __('Safety', 'nibwp'),
+        menu_title: __('Safety', 'nibwp'),
+        capability: 'manage_options',
+        menu_slug: 'nibwp-safety',
+        callback: 'nibwp_render_safety_page',
+    );
+
     // History (was the Audit Log; the old address redirects, see history-page.php).
     add_submenu_page(
         parent_slug: $nibwp_parent('nibwp-history'),
@@ -733,15 +745,26 @@ add_action('admin_menu', static function () {
         callback: 'nibwp_render_history_page',
     );
 
-    // Sandbox.
-    add_submenu_page(
-        parent_slug: $nibwp_parent('nibwp-sandbox'),
-        page_title: __('Sandbox', 'nibwp'),
-        menu_title: __('Sandbox', 'nibwp'),
-        capability: 'manage_options',
-        menu_slug: 'nibwp-sandbox',
-        callback: 'nibwp_render_sandbox_page',
-    );
+    // Sandbox. Copies without the sandbox loader (Free) show what it is, with the Pro offer.
+    if (defined('NIBWP_PREMIUM_AVAILABLE')) {
+        add_submenu_page(
+            parent_slug: $nibwp_parent('nibwp-sandbox'),
+            page_title: __('Sandbox', 'nibwp'),
+            menu_title: __('Sandbox', 'nibwp'),
+            capability: 'manage_options',
+            menu_slug: 'nibwp-sandbox',
+            callback: 'nibwp_render_sandbox_page',
+        );
+    } elseif (function_exists('nibwp_render_sandbox_teaser')) {
+        add_submenu_page(
+            $nibwp_parent('nibwp-sandbox'),
+            __('Sandbox', 'nibwp'),
+            __('Sandbox', 'nibwp') . ' <span style="margin-inline-start:4px;padding:0 5px;border-radius:4px;background:#d97706;color:#fff;font-size:9px;font-weight:700;vertical-align:1px;">PRO</span>',
+            'manage_options',
+            'nibwp-sandbox',
+            'nibwp_render_sandbox_teaser'
+        );
+    }
 
     // How To (interactive walkthrough) — hidden from WP submenu; reachable via topbar button.
     add_submenu_page(
@@ -879,6 +902,15 @@ if ($is_enabled) {
     // Register a legacy alias server at the old slug so configs that still point at
     // /wp-json/mcp/mcp-adapter-default-server keep working after the rename.
     add_action('mcp_adapter_init', callback: 'nibwp_register_legacy_mcp_server', priority: 20);
+
+    // NIBWP registers the mcp-adapter category and its three core abilities
+    // itself (see wp_abilities_api_init below). When the abilities registry is
+    // first touched after rest_api_init:15, the adapter's own listeners fire on
+    // the same init and every one is rejected as "already registered".
+    add_action('mcp_adapter_init', static function ($adapter): void {
+        remove_action('wp_abilities_api_categories_init', [$adapter, 'register_default_category']);
+        remove_action('wp_abilities_api_init', [$adapter, 'register_default_abilities']);
+    }, 0);
 
     // Initialize bundled MCP Adapter — its default server exposes our abilities automatically.
     if (!nibwp_initialize_mcp_adapter()) {
@@ -1084,7 +1116,7 @@ if ($is_enabled) {
         }
 
         echo
-            '<style>#wp-admin-bar-nibwp-mcp-status > .ab-item { background:#ff904d !important; color:#fff !important; }</style>'
+            '<style>#wpadminbar #wp-admin-bar-nibwp-mcp-status > .ab-item { background:#ff904d !important; color:#fff !important; border-radius:0 !important; }</style>'
         ;
     });
 
@@ -1094,7 +1126,7 @@ if ($is_enabled) {
         }
         if (current_user_can('manage_options') && is_admin_bar_showing()) {
             echo
-                '<style>#wp-admin-bar-nibwp-mcp-status > .ab-item { background:#ff904d !important; color:#fff !important; }</style>'
+                '<style>#wpadminbar #wp-admin-bar-nibwp-mcp-status > .ab-item { background:#ff904d !important; color:#fff !important; border-radius:0 !important; }</style>'
             ;
         }
     });
@@ -1121,22 +1153,30 @@ if ($is_enabled) {
 
     // Register ability categories.
     add_action('wp_abilities_api_categories_init', static function () {
-        wp_register_ability_category('code-execution', [
+        // WordPress 7.2 registers core categories (site, user, content) and other
+        // plugins share slugs like woocommerce; whoever is first keeps the slug.
+        $nibwp_cat = static function (string $slug, array $args): void {
+            if (!nibwp_has_ability_category($slug)) {
+                wp_register_ability_category($slug, $args);
+            }
+        };
+
+        $nibwp_cat('code-execution', [
             'label' => __('Code Execution', 'nibwp'),
             'description' => __('Abilities that execute code on the WordPress server.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('filesystem', [
+        $nibwp_cat('filesystem', [
             'label' => __('Filesystem', 'nibwp'),
             'description' => __('Server filesystem operations.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('visual', [
+        $nibwp_cat('visual', [
             'label' => __('Visual workspace', 'nibwp'),
             'description' => __('Driving and reading real pages in a browser tab the user is watching.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('design', [
+        $nibwp_cat('design', [
             'label' => __('Design', 'nibwp'),
             'description' => __('Deciding how this site should look, before anything is built.', 'nibwp'),
         ]);
@@ -1148,97 +1188,97 @@ if ($is_enabled) {
             ]);
         }
 
-        wp_register_ability_category('elementor', [
+        $nibwp_cat('elementor', [
             'label' => __('Elementor', 'nibwp'),
             'description' => __('Elementor page builder abilities.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('bricks', [
+        $nibwp_cat('bricks', [
             'label' => __('Bricks', 'nibwp'),
             'description' => __('Bricks builder abilities.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('custom-fields', [
+        $nibwp_cat('custom-fields', [
             'label' => __('Custom Fields', 'nibwp'),
             'description' => __('Custom field and content type management.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('memory', [
+        $nibwp_cat('memory', [
             'label' => __('Memory', 'nibwp'),
             'description' => __('Cross-session memory for AI agents.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('wordpress', [
+        $nibwp_cat('wordpress', [
             'label' => __('WordPress', 'nibwp'),
             'description' => __('Core WordPress content and site management.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('woocommerce', [
+        $nibwp_cat('woocommerce', [
             'label' => __('WooCommerce', 'nibwp'),
             'description' => __('WooCommerce store management abilities.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('seo', [
+        $nibwp_cat('seo', [
             'label' => __('SEO', 'nibwp'),
             'description' => __('SEO plugin integrations (Yoast, Rank Math, AIOSEO).', 'nibwp'),
         ]);
 
-        wp_register_ability_category('acss', [
+        $nibwp_cat('acss', [
             'label' => __('AutomaticCSS', 'nibwp'),
             'description' => __('AutomaticCSS framework variables, classes, and CSS regeneration.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('content', [
+        $nibwp_cat('content', [
             'label' => __('Content', 'nibwp'),
             'description' => __('Content planning, scheduling, fetching, and rewriting.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('automaticcss', [
+        $nibwp_cat('automaticcss', [
             'label' => __('Automatic.css', 'nibwp'),
             'description' => __('AutomaticCSS utility framework management.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('etchwp', [
+        $nibwp_cat('etchwp', [
             'label' => __('EtchWP', 'nibwp'),
             'description' => __('EtchWP unified development environment abilities.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('etchedy', [
+        $nibwp_cat('etchedy', [
             'label' => __('Etchedy', 'nibwp'),
             'description' => __('Etchedy component library — browse, save, edit, move and reuse components.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('bricksed', [
+        $nibwp_cat('bricksed', [
             'label' => __('Bricksed', 'nibwp'),
             'description' => __('Bricksed component library for Bricks — browse, save, edit, move and reuse components.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('etchwp-pro', [
+        $nibwp_cat('etchwp-pro', [
             'label' => __('EtchWP Pro', 'nibwp'),
             'description' => __('Premium skill pack — image / HTML / Figma → EtchWP atomic components.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('acss-pro', [
+        $nibwp_cat('acss-pro', [
             'label' => __('ACSS Pro', 'nibwp'),
             'description' => __('Premium skill pack — screenshot / HTML / URL → working Automatic.css configuration (palette, type ramp, space ramp, breakpoints) with WCAG contrast + modular scale validation.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('bricks-pro', [
+        $nibwp_cat('bricks-pro', [
             'label' => __('Bricks Pro', 'nibwp'),
             'description' => __('Premium skill pack — HTML / URL / image / Figma → validated Bricks template with element whitelist, global classes, ACSS tokens, query loops, dynamic data, native form / video elements, and per-breakpoint settings.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('security', [
+        $nibwp_cat('security', [
             'label' => __('Security & Maintenance', 'nibwp'),
             'description' => __('Security scanning, malware detection, file repair, database cleanup, and site hardening.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('migration', [
+        $nibwp_cat('migration', [
             'label' => __('Migration', 'nibwp'),
             'description' => __('Export, import, clone, and migrate WordPress content and settings.', 'nibwp'),
         ]);
 
-        wp_register_ability_category('notifications', [
+        $nibwp_cat('notifications', [
             'label' => __('Notifications', 'nibwp'),
             'description' => __('Email, SMS, webhooks, and notification management with Twilio integration.', 'nibwp'),
         ]);
@@ -1248,7 +1288,7 @@ if ($is_enabled) {
         // category lives here. WP rejects ability registration with an
         // unregistered category, so this MUST exist before any ability under
         // category 'nibwp' tries to register.
-        wp_register_ability_category('nibwp', [
+        $nibwp_cat('nibwp', [
             'label' => __('NIBWP', 'nibwp'),
             'description' => __('NIBWP meta abilities — skills marketplace, playbook loader, feedback.', 'nibwp'),
         ]);
@@ -1283,9 +1323,14 @@ if ($is_enabled) {
             'generatepress' => ['GeneratePress', 'GeneratePress theme + GP Premium.'],
             'kadence'       => ['Kadence', 'Kadence theme + Kadence Blocks.'],
             'voxel'         => ['Voxel', 'Voxel theme — listings, directories, commerce, community.'],
+            'mylisting'     => ['MyListing', 'MyListing theme — listing types, listings, packages, claims, reviews.'],
+            'astra-suite'   => ['Astra Pro', 'Astra theme and Astra Pro — design, header and footer, modules, Custom Layouts, mega menus, site kits.'],
             'breakdance'    => ['Breakdance', 'Breakdance builder — pages, templates, global design. Covers Oxygen 6.'],
             'builderius'    => ['Builderius', 'Builderius builder — templates, components, design tokens.'],
             'mosaic'        => ['Mosaic', 'Mosaic theme builder — pages, templates, components, classes.'],
+            'kirki'         => ['Kirki', 'Kirki builder — pages, classes, variables, components, SEO and versions.'],
+            'gutenberg'     => ['Gutenberg', 'Block editor — design system, blocks, pages as block trees, patterns, templates and Global Styles.'],
+            'outrankem'     => ['Outrankem', 'Outrankem SEO add-on — every area, page SEO, approvals and site memory.'],
         ] as $slug => [$label, $desc]) {
             if (! nibwp_has_ability_category($slug)) {
                 wp_register_ability_category($slug, [

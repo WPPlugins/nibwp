@@ -306,7 +306,7 @@ function nibwp_wp_list_posts(array $input): array|\WP_Error {
         'posts_per_page' => min(absint($input['per_page'] ?? 20), 100),
         'paged'          => max(1, absint($input['page'] ?? 1)),
         'orderby'        => sanitize_text_field($input['orderby'] ?? 'date'),
-        'order'          => in_array(($input['order'] ?? 'DESC'), ['ASC', 'DESC'], true) ? $input['order'] : 'DESC',
+        'order'          => strtoupper((string) ($input['order'] ?? '')) === 'ASC' ? 'ASC' : 'DESC',
     ];
 
     if (!empty($input['search'])) {
