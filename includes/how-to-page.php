@@ -890,7 +890,7 @@ function nibwp_render_how_to_page(): void
                 var targetId = btn.getAttribute('data-copy');
                 var el = document.getElementById(targetId);
                 if (!el) return;
-                navigator.clipboard.writeText(el.textContent).then(function(){
+                window.nibwpCopyText(el.textContent).then(function(){
                     var orig = btn.innerHTML;
                     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> ' + escHtml(i18n.copied);
                     btn.classList.add('is-copied');
@@ -905,7 +905,7 @@ function nibwp_render_how_to_page(): void
         /* Click-to-copy prompts */
         document.querySelectorAll('.nw-prompt').forEach(function(p){
             p.addEventListener('click', function(){
-                navigator.clipboard.writeText(p.getAttribute('data-prompt')).then(function(){
+                window.nibwpCopyText(p.getAttribute('data-prompt')).then(function(){
                     var copyEl = p.querySelector('.nw-prompt__copy');
                     var orig = copyEl.textContent;
                     copyEl.textContent = '✓ ' + i18n.copied;

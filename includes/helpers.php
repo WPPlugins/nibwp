@@ -1075,6 +1075,18 @@ function nibwp_build_server_instructions()
         '',
         'Use WordPress hooks (actions/filters), template hierarchy, and REST API',
         'conventions. Write code that integrates with WordPress, not code that ignores it.',
+        '',
+        '## History',
+        '',
+        'Everything you change here is recorded in the owner\'s History with what it was before.',
+        'Changes made through WordPress functions can be undone; raw SQL and direct file writes cannot, so prefer the WordPress way.',
+        'After finishing a task that changed the site, call nibwp/history-note with one short sentence saying what you did and why, so the owner\'s History reads clearly.',
+        'Use nibwp/history-list to see what was done on this site before, and nibwp/history-get for the details of one change.',
+        'To take back a change of yours, call nibwp/history-undo with its id (dry_run first shows what would change). It refuses anything the owner changed since; tell the owner to undo those in History instead.',
+        '',
+        '## Protected actions',
+        '',
+        'Some actions are blocked for AI tools on this site and always fail: changing the admin email, the site address, who can register or the default role; making someone an administrator or changing an administrator\'s role, password or email; deleting an administrator; turning off NibWP; deleting application passwords; changing NibWP\'s own safety settings. Do not try to work around them. Tell the owner what is needed; they can do it themselves in wp-admin.',
     ]);
 
     return implode("\n", $lines);
@@ -1215,6 +1227,8 @@ function nibwp_builder_output_lines(): array
         'bricks/bricks.php' => ['Bricks', 'bricks-pro'],
         'elementor/elementor.php' => ['Elementor', 'elementor-pro'],
         'kadence-blocks/kadence-blocks.php' => ['Kadence Blocks', 'kadence-pro'],
+        'builderius/builderius.php' => ['Builderius', 'builderius-pro'],
+        'mosaic/mosaic.php' => ['Mosaic', 'mosaic-pro'],
     ];
 
     $found = [];
@@ -1299,6 +1313,16 @@ function nibwp_studio_nav_items(): array
         ];
     }
 
+    $paper_on = function_exists('nibwp_paper_unlocked') && nibwp_paper_unlocked()
+        && function_exists('nibwp_is_integration_enabled') && nibwp_is_integration_enabled('paper');
+    if ($paper_on) {
+        $items[] = [
+            'slug'  => 'nibwp-paper',
+            'label' => __('Paper.design', 'nibwp'),
+            'icon'  => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+        ];
+    }
+
     /**
      * Let other integrations add their own workspace screen to STUDIO.
      *
@@ -1326,6 +1350,51 @@ function nibwp_support_email(): string
 function nibwp_render_admin_header(): void
 {
     nibwp_render_admin_styles();
+
+    // One copy helper for every NibWP screen, printed before any page script.
+    // The Clipboard API exists only in a secure context: on an http:// site —
+    // most local and staging installs — navigator.clipboard is undefined and a
+    // bare writeText() throws before anything is copied, silently. This uses
+    // the API where it exists, falls back to the textarea copy where it does
+    // not or where it is refused, and rejects when neither works so a caller
+    // can say so. Executed by tests/clipboard-fallback-check.php.
+    ?>
+    <script>
+    /* nibwp-copy:start */
+    window.nibwpCopyText = window.nibwpCopyText || function (text) {
+        text = String(text === null || text === undefined ? '' : text);
+        function legacy() {
+            return new Promise(function (resolve, reject) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '0';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+                document.body.removeChild(ta);
+                if (ok) { resolve(); } else { reject(new Error('copy unavailable')); }
+            });
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+            return navigator.clipboard.writeText(text).catch(legacy);
+        }
+        return legacy();
+    };
+    /* nibwp-copy:end */
+    window.nibwpSelectText = window.nibwpSelectText || function (el) {
+        if (!el || !window.getSelection || !document.createRange) { return; }
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+    };
+    </script>
+    <?php
     $is_enabled = nibwp_is_enabled();
     $current_page = $_GET['page'] ?? '';
 
@@ -1345,6 +1414,7 @@ function nibwp_render_admin_header(): void
                 ['slug' => 'nibwp-integrations', 'label' => __('Integrations', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7"/><path d="M17.5 14v7"/></svg>'],
                 ['slug' => 'nibwp', 'label' => __('AI Abilities', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.6 8 18 9.5 13.6 11 12 15.5 10.4 11 6 9.5 10.4 8 12 3.5Z"/><path d="M19 4v3M17.5 5.5h3M5 17v3M3.5 18.5h3"/></svg>'],
                 ['slug' => 'nibwp-skills', 'label' => __('Skills', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9l3-6z"/><path d="M3 9h18"/><path d="m10 3-2 6 4 12 4-12-2-6"/></svg>'],
+                ['slug' => 'nibwp-workflows', 'label' => __('Workflows', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 2 2 4-4"/><path d="m3 14 2 2 4-4"/><path d="M13 6h8"/><path d="M13 14h8"/><path d="M13 20h8"/><path d="M3 20h2"/></svg>'],
                 ['slug' => 'nibwp-jobs', 'label' => __('Jobs', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/></svg>'],
             ],
         ],
@@ -1359,7 +1429,7 @@ function nibwp_render_admin_header(): void
             'section' => __('DATA', 'nibwp'),
             'items' => [
                 ['slug' => 'nibwp-memory', 'label' => __('Memory', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2" width="12" height="14" rx="1.5"/><path d="M6 2v14M12 2v14M3 9h12"/></svg>'],
-                ['slug' => 'nibwp-audit-log', 'label' => __('Audit Log', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2h8a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5v-11A1.5 1.5 0 015 2z"/><path d="M7 6h4M7 9h4M7 12h2"/></svg>'],
+                ['slug' => 'nibwp-history', 'label' => __('History', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2h8a1.5 1.5 0 011.5 1.5v11a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5v-11A1.5 1.5 0 015 2z"/><path d="M7 6h4M7 9h4M7 12h2"/></svg>'],
                 ['slug' => 'nibwp-sandbox', 'label' => __('Sandbox', 'nibwp'), 'icon' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="12" height="12" rx="1.5"/><rect x="6.5" y="6.5" width="5" height="5" rx="0.5"/></svg>'],
             ],
         ],
@@ -2240,7 +2310,7 @@ function nibwp_render_admin_footer(): void
         ['label' => __('AI Abilities', 'nibwp'), 'desc' => __('All registered MCP tools list', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp'), 'icon' => $icon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>')],
         ['label' => __('Jobs', 'nibwp'), 'desc' => __('Outcome jobs, run now or schedule, approvals inbox, plain-English reports', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-jobs'), 'icon' => $icon('<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M3 12h18"/>')],
         ['label' => __('Memory', 'nibwp'), 'desc' => __('Cross-session AI memory entries, store recall', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-memory'), 'icon' => $icon('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M16 2v20M4 12h16"/>')],
-        ['label' => __('Audit Log', 'nibwp'), 'desc' => __('Tool call history stats debug', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-audit-log'), 'icon' => $icon('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>')],
+        ['label' => __('History', 'nibwp'), 'desc' => __('What AI tools changed on your site', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-history'), 'icon' => $icon('<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>')],
         ['label' => __('Sandbox', 'nibwp'), 'desc' => __('AI-generated PHP files manage', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-sandbox'), 'icon' => $icon('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>')],
         ['label' => __('Settings', 'nibwp'), 'desc' => __('Rate limits security content safety audit', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-settings'), 'icon' => $icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>')],
         ['label' => __('Enable MCP', 'nibwp'), 'desc' => __('Turn on AI Abilities activate', 'nibwp'), 'url' => admin_url('admin.php?page=nibwp-connect'), 'icon' => $icon('<path d="M18.36 6.64a9 9 0 11-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>')],
@@ -2482,6 +2552,24 @@ function nibwp_render_admin_footer(): void
                 ['title' => __('Pulling frames into the library', 'nibwp'), 'url' => 'https://www.nibwp.com/docs/figma-pull', 'time' => $nw_min(3)],
                 ['title' => __('Converting a design to a page', 'nibwp'), 'url' => 'https://www.nibwp.com/docs/figma-convert', 'time' => $nw_min(4)],
                 ['title' => __('Figma rate limits explained', 'nibwp'), 'url' => 'https://www.nibwp.com/docs/figma-rate-limits', 'time' => $nw_min(2)],
+            ],
+            'related' => [],
+        ],
+        'nibwp-paper' => [
+            'title' => __('paper.design → WordPress', 'nibwp'),
+            'desc' => __('Your agent reads the design out of Paper and hands it here. This site never fetches from Paper — it cannot.', 'nibwp'),
+            'steps' => [
+                ['title' => __('Open the Paper desktop app', 'nibwp'), 'desc' => __('The app is what starts Paper\'s MCP server. Nothing else does, and nothing works until it is running.', 'nibwp'), 'time' => $nw_min(1)],
+                ['title' => __('Add Paper to your agent', 'nibwp'), 'desc' => __('One command, copied from the Connect tab, run on the machine your agent runs on. There is no API key and no token — Paper does not issue one.', 'nibwp'), 'time' => $nw_min(1)],
+                ['title' => __('Ask the agent to pair', 'nibwp'), 'desc' => __('The Connect tab has the prompt. The agent checks its Paper connection and reports back, which is the only direction this check can run: your laptop can see Paper, this site cannot.', 'nibwp'), 'time' => $nw_min(1)],
+                ['title' => __('Hand a frame over', 'nibwp'), 'desc' => __('Select the frame in Paper and ask for it. The agent reads it and sends it to ingest, where it becomes a library entry with its colours, fonts and warnings.', 'nibwp'), 'time' => $nw_min(2)],
+                ['title' => __('Plan, then convert', 'nibwp'), 'desc' => __('paper-pro plans the build — which builder, what repeats, which colours already exist as tokens here — and convert writes a draft. Nothing is published.', 'nibwp'), 'time' => $nw_min(3)],
+            ],
+            'articles' => [
+                ['title' => __('All available integrations', 'nibwp'), 'url' => 'https://www.nibwp.com/docs/integrations', 'time' => $nw_min(5)],
+                // Paper's own documentation, because the half of this that has to
+                // be set up is on their side, not ours.
+                ['title' => __('Paper\'s MCP documentation', 'nibwp'), 'url' => 'https://paper.design/docs/mcp', 'time' => $nw_min(3)],
             ],
             'related' => [],
         ],
@@ -2801,8 +2889,8 @@ function nibwp_render_admin_footer(): void
             'topics' => [
                 ['title' => __('How AI Memory works', 'nibwp'), 'desc' => __('Cross-session context for agents', 'nibwp'), 'page' => 'nibwp-memory'],
                 ['title' => __('Storing project conventions', 'nibwp'), 'desc' => __('Save coding style, palette, APIs', 'nibwp'), 'page' => 'nibwp-memory'],
-                ['title' => __('Audit log explained', 'nibwp'), 'desc' => __('Every MCP tool call recorded', 'nibwp'), 'page' => 'nibwp-audit-log'],
-                ['title' => __('Log retention policy', 'nibwp'), 'desc' => __('Configure cleanup schedule', 'nibwp'), 'page' => 'nibwp-settings'],
+                ['title' => __('How History works', 'nibwp'), 'desc' => __('What AI tools changed, and what it was before', 'nibwp'), 'page' => 'nibwp-history'],
+                ['title' => __('How long History keeps changes', 'nibwp'), 'desc' => __('History, Settings tab', 'nibwp'), 'page' => 'nibwp-history'],
             ],
         ],
         'sandbox' => [
@@ -2992,7 +3080,7 @@ function nibwp_render_admin_footer(): void
                     </div>
                     <svg class="nw-help-topic__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
-                <a class="nw-help-action nw-searchable" data-search="<?php /* translators: search keywords for a help-drawer quick action, lowercase, space-separated */ echo esc_attr(__('audit log history calls', 'nibwp')); ?>" href="<?php echo esc_url(admin_url('admin.php?page=nibwp-audit-log')); ?>">
+                <a class="nw-help-action nw-searchable" data-search="<?php /* translators: search keywords for a help-drawer quick action, lowercase, space-separated */ echo esc_attr(__('history audit log changes undo', 'nibwp')); ?>" href="<?php echo esc_url(admin_url('admin.php?page=nibwp-history')); ?>">
                     <div class="nw-help-action__icon" style="background:var(--nw-surface-3); color:var(--nw-text-muted);">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     </div>

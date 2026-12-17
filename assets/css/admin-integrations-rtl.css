@@ -1,4 +1,4 @@
-/* rtl-source: 78e42f6559a9ab18dc52528827dcebbff8483ce6 */
+/* rtl-source: 755ab97f7ee185fd00e6eaa4bbcbb0a5a9abfb1b */
 /* Generated from admin-integrations.css by build/rtl.sh (rtlcss 4.3.0). Do not edit; change the source and re-run. */
 /* Integrations page styles — head-enqueued to avoid FOUC (was inline at page bottom). */
 /* Integration tabs — horizontal scroll on hover */
@@ -539,11 +539,14 @@
         .nibwp-integration-badge.is-missing { color: #d63638; }
         .nibwp-integration-badge.is-inactive { color: #a7aaad; }
 
-        /* Ability list in footer */
+        /* Action list in footer */
         .nibwp-ability-list {
+            flex-basis: 100%;
             font-size: 11px;
+            line-height: 1.5;
             color: #a7aaad;
             font-family: monospace;
+            overflow-wrap: anywhere;
         }
 
         /* Header with toggle */

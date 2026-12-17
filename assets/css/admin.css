@@ -1695,7 +1695,10 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    /* The list names actual actions now, not one hub ability, so it needs the
+       whole width and is allowed to wrap under the count. */
+    flex-wrap: wrap;
+    gap: 4px 8px;
 }
 .nibwp-ability-count {
     font-size: 12px;
@@ -1703,9 +1706,12 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     font-weight: 500;
 }
 .nibwp-ability-list {
+    flex-basis: 100%;
     font-size: 11px;
+    line-height: 1.5;
     color: var(--nw-text-muted-2);
     font-family: var(--nw-mono);
+    overflow-wrap: anywhere;
 }
 
 /* ══════════════════════════════════════════════

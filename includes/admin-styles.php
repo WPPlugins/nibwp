@@ -29,7 +29,7 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
     // it needs this stylesheet too.
     if (
         $page === 'nibwp-integrations' || $page === 'nibwp-workflows' || $page === 'nibwp-jobs'
-        || $page === 'nibwp-figma' || $page === 'nibwp-status' || $page === 'nibwp-connect'
+        || $page === 'nibwp-figma' || $page === 'nibwp-paper' || $page === 'nibwp-status' || $page === 'nibwp-connect'
         // Skills reuses the same tab strip and search-wrap classes.
         || $page === 'nibwp-skills'
     ) {
@@ -70,10 +70,15 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
         'nibwp-skills'    => 'admin-skills',
         'nibwp-workflows' => 'admin-workflows',
         'nibwp-jobs'      => 'admin-jobs',
-        'nibwp-audit-log' => 'admin-audit',
+        'nibwp-history'   => 'admin-history',
         'nibwp-sandbox'   => 'admin-sandbox',
         'nibwp-settings'  => 'admin-settings',
         'nibwp-figma'     => 'admin-figma',
+        // Paper reuses the Figma stylesheet on purpose: the two design screens
+        // share their card, tab, dot and note classes, so they stay one surface
+        // instead of drifting into two that merely resemble each other. Its own
+        // sheet, enqueued just below, adds only what Figma has no equivalent for.
+        'nibwp-paper'     => 'admin-figma',
         'nibwp-status'    => 'admin-status',
         'nibwp-user-access' => 'admin-user-access',
         'nibwp-connect'   => 'admin-connect',
@@ -83,6 +88,19 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
             'nibwp-' . $page_css[$page],
             NIBWP_PLUGIN_URL . 'assets/css/' . $page_css[$page] . '.css',
             ['nibwp-admin'],
+            defined('NIBWP_VERSION') ? NIBWP_VERSION : null,
+        );
+    }
+
+    // Paper loads the Figma sheet above for everything the two screens share,
+    // then this one for its own components — the setup walkthrough, the two
+    // capability lists and the builder cards. Depends on the Figma handle so it
+    // can override rules it reuses.
+    if ($page === 'nibwp-paper') {
+        wp_enqueue_style(
+            'nibwp-admin-paper',
+            NIBWP_PLUGIN_URL . 'assets/css/admin-paper.css',
+            ['nibwp-admin', 'nibwp-admin-figma'],
             defined('NIBWP_VERSION') ? NIBWP_VERSION : null,
         );
     }
@@ -235,8 +253,8 @@ function nibwp_admin_menu_groups(): array
 {
     return [
         '' => ['nibwp-dashboard', 'nibwp-connect', 'nibwp-visual'],
-        'Build' => ['nibwp-integrations', 'nibwp', 'nibwp-skills', 'nibwp-workflows', 'nibwp-jobs', 'nibwp-figma'],
-        'Data' => ['nibwp-memory', 'nibwp-audit-log', 'nibwp-sandbox'],
+        'Build' => ['nibwp-integrations', 'nibwp', 'nibwp-skills', 'nibwp-workflows', 'nibwp-jobs', 'nibwp-figma', 'nibwp-paper'],
+        'Data' => ['nibwp-memory', 'nibwp-history', 'nibwp-sandbox'],
         'Check' => ['nibwp-status', 'nibwp-how-to'],
         'Manage' => ['nibwp-user-access', 'nibwp-license', 'nibwp-settings'],
     ];

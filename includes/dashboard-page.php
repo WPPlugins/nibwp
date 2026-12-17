@@ -115,9 +115,9 @@ function nibwp_render_dashboard_page(): void
         </div>
 
         <?php
-        // Premium module — absent from the Free build, so guard the call.
-        if (function_exists('nibwp_render_figma_promo')) {
-            nibwp_render_figma_promo();
+        // Agent View is Pro only — absent from the Free build, so guard the call.
+        if (function_exists('nibwp_render_agent_view_promo')) {
+            nibwp_render_agent_view_promo();
         }
         ?>
 
@@ -406,8 +406,8 @@ function nibwp_render_dashboard_page(): void
                             </div>
                         <?php endforeach; ?>
                         <p style="margin:10px 0 0;">
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=nibwp-audit-log')); ?>">
-                                <?php esc_html_e('View full audit log', 'nibwp'); ?> <span class="nw-rtl-flip" aria-hidden="true">→</span>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=nibwp-history')); ?>">
+                                <?php esc_html_e('Open History', 'nibwp'); ?> <span class="nw-rtl-flip" aria-hidden="true">→</span>
                             </a>
                         </p>
                     <?php endif; ?>
@@ -539,7 +539,7 @@ function nibwp_render_dashboard_page(): void
         };
 
         window.nibwpDashCopyPaste = function (btn) {
-            navigator.clipboard.writeText(document.getElementById('nibwp-dash-paste-text').textContent).then(function () {
+            window.nibwpCopyText(document.getElementById('nibwp-dash-paste-text').textContent).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
                 setTimeout(function () { btn.textContent = orig; }, 2000);
@@ -547,7 +547,7 @@ function nibwp_render_dashboard_page(): void
         };
 
         window.nibwpDashCopyConfig = function (btn) {
-            navigator.clipboard.writeText(document.getElementById('nibwp-dash-config-code').textContent).then(function () {
+            window.nibwpCopyText(document.getElementById('nibwp-dash-config-code').textContent).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
                 setTimeout(function () { btn.textContent = orig; }, 1500);
@@ -557,7 +557,7 @@ function nibwp_render_dashboard_page(): void
         window.nibwpDashCopy = function (id, btn) {
             var el = document.getElementById(id);
             var text = el.childNodes[0] ? el.childNodes[0].textContent.trim() : el.textContent.trim();
-            navigator.clipboard.writeText(text).then(function () {
+            window.nibwpCopyText(text).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
                 setTimeout(function () { btn.textContent = orig; }, 1500);

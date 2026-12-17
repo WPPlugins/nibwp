@@ -2,9 +2,9 @@
 Contributors: nibwp
 Tags: mcp, claude, chatgpt, ai-assistant, mcp
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.11
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,13 +18,13 @@ Every MCP request runs inside your own WordPress install: there is no cloud MCP 
 
 = A true MCP server for WordPress =
 
-NIBWP is a native **MCP server**: it speaks the Model Context Protocol directly, so any **MCP client** connects to the same **MCP endpoint** and calls the same **MCP tools**. Because the MCP server runs on your own host, every MCP request and MCP response stays on your infrastructure - no third-party MCP gateway, no MCP relay, and no data leaving your WordPress site. Point your MCP client at the WordPress MCP endpoint, authenticate with an Application Password, and start issuing MCP calls. Whether you run one WordPress MCP server or many, each site is an independent MCP endpoint you fully control.
+NIBWP is a native **MCP server**: it speaks the Model Context Protocol directly, so any **MCP client** connects to the same **MCP endpoint** and calls the same **MCP tools**. Because the MCP server runs on your own host, your AI app talks straight to your own site - no third-party MCP gateway and no MCP relay in between. Your content goes only to the AI app you connect, and only when it asks for it. Point your MCP client at the WordPress MCP endpoint, authenticate with an Application Password, and start issuing MCP calls. Whether you run one WordPress MCP server or many, each site is an independent MCP endpoint you fully control.
 
 https://www.youtube.com/watch?v=N4UX7ABmroA
 
 = Why NIBWP =
 
-* **Self-hosted - your data never leaves your server.** No cloud relay, no proxy. Every MCP call is a direct, authenticated REST request to your own site.
+* **No middleman - your AI app talks straight to your own site.** No cloud relay, no proxy. Every MCP call is a direct, authenticated REST request to your own site.
 * **Standard, revocable auth.** Uses core Application Passwords - generate one per AI client, revoke it any time from the Connect screen. No separate API key, no account, no subscription.
 * **Permissioned by design.** Every ability runs through WordPress capability checks *and* per-object checks (per-post, per-term, per-user), so an AI agent can only do what the connected account is allowed to do.
 * **Safe options & meta.** Option reading/writing is restricted to a non-sensitive **allowlist**; passwords, secrets, API keys, auth salts and capability/session meta are filtered out and can never leak.
@@ -38,6 +38,8 @@ Once your MCP client is connected, NIBWP exposes these WordPress capabilities as
 * Read and write **posts, pages and custom post types** (create, update, delete, search).
 * Manage **categories, tags and custom taxonomy terms**.
 * Work with **media**, **comments**, **navigation menus** and **users**.
+* Manage **plugins and themes** - install and update from WordPress.org, switch on and off, delete, and check for updates.
+* Run a **WooCommerce** store - products, variations, categories, orders, refunds, coupons, customers, reviews and reports.
 * Read and write **post, term and user meta** - including custom fields (ACF, Meta Box, Pods, JetEngine), since they are stored as standard meta.
 * Read **site info and statistics** and allow-listed **WordPress options**.
 * Use a per-site **key/value memory store** so the assistant can remember context across calls.
@@ -45,10 +47,9 @@ Once your MCP client is connected, NIBWP exposes these WordPress capabilities as
 
 = Also included free =
 
-* **Agent View** - a live window onto your own site: watch each page your assistant opens and each change it makes, with a running list of what was done. Anything that changes something stops for your approval.
 * **AI Jobs** - outcome-first maintenance from wp-admin: find broken links, run a security scan, check for updates, clean up the database. NIBWP plans the work, asks before changing anything, and reports back in plain English. Run on demand or on a daily or weekly schedule.
 * **NIBWP Design** - reads your site's own colors, fonts and spacing and decides how a page should look before anything is built, so what your assistant makes belongs to your brand.
-* **Audit Log** - every AI action recorded locally for review, debugging and client reporting.
+* **History & Undo** - every change your AI makes, listed in plain words, with one-click undo and a bin for anything deleted. Kept on your own site.
 * **Status** - checks your connection end to end and says in plain words what is wrong and how to fix it.
 
 = Works with Claude, ChatGPT, Cursor & any MCP client =
@@ -63,14 +64,15 @@ Once your MCP client is connected, NIBWP exposes these WordPress capabilities as
 
 WordPress 6.9 shipped the **Abilities API** - the official mechanism for plugins to register typed, AI-callable functions. NIBWP bundles the official `wordpress/mcp-adapter` and exposes your site through it, so your install is MCP-ready in a way that stays aligned with WordPress core's AI roadmap - no proprietary, soon-to-diverge protocol layer.
 
-= How it compares =
+= How it works =
 
-Some WordPress MCP plugins route every request through their own cloud servers - your content leaves your site. Others bolt on a custom API-key system and a large proprietary tool set. NIBWP takes the opposite approach: **100% self-hosted** (no external relay), built on **WordPress core** (Abilities API + Application Passwords), with a focused, capability-checked ability set - **free and no account**. The MCP endpoint never sends your content anywhere; the few optional online features are listed under External services below.
+NIBWP is **100% self-hosted**: no relay or proxy sits between your AI app and your site. It is built on **WordPress core** (Abilities API + Application Passwords), with a focused, capability-checked ability set - **free and no account**. Your content goes only to the AI app you connect, when it asks for it; the few optional online features are listed under External services below.
 
 = NIBWP Pro =
 
 The free plugin is fully functional on its own. **NIBWP Pro** - a paid upgrade at https://nibwp.com, not included in this free plugin - adds **190+ typed MCP tools across 66 integrations**, plus agent tooling built for people who run real sites and real client portfolios.
 
+* **Agent View** - your site, your AI agent and a visual Builder in one window: point at anything on the page, send one message, and watch the page update in place.
 * **Integrations** - 66 plugin and theme integrations turn WooCommerce, ACF, the page builders, forms, SEO and LMS plugins into schema-typed MCP tools, so the agent calls a plugin's own API instead of guessing at meta keys.
 * **Pro Skills** - builder-aware skill packs that turn a screenshot, URL, HTML or Figma frame into a validated, on-system build.
 * **Workflows** - a structured playbook NIBWP injects as mandatory instructions: triggers, principles, ordered process steps, hard constraints, validation checks and a client-ready report. 18 default playbooks ship across nine categories (site building, SEO audits, content, WooCommerce setup, pre-launch checklists and more). Keep a workflow private to one site, share it across every site on your license, or publish it to the community Library. Define it once, run it on site one and site one hundred.
@@ -132,9 +134,9 @@ Pricing, Skills and the full integration directory: https://nibwp.com/pricing, h
 
 MCP is an open standard that lets AI assistants call structured "tools" on external systems through an MCP server. Without an MCP server, you copy-paste content between WordPress and your AI by hand. NIBWP is that MCP server for WordPress: with it, Claude, Claude Code, ChatGPT, Gemini and Cursor connect over MCP and can read posts, create and update content, manage media and menus, and look up site data directly - through a secure, authenticated MCP connection.
 
-= How is NIBWP different from other WordPress MCP plugins? =
+= What makes NIBWP different? =
 
-Two things. First, NIBWP is a **100% self-hosted MCP server** - there is no external MCP relay or cloud proxy, so your content never leaves your server (some alternative MCP plugins route every MCP request through their own infrastructure). Second, this MCP server is built on **WordPress core** - the official Abilities API plus Application Passwords - instead of a custom API-key system and a proprietary protocol layer. Every MCP call is capability-checked per object, and a master switch turns the MCP server off in one click.
+Two things. First, NIBWP is a **100% self-hosted MCP server** with no middleman: your AI app talks straight to your own site, with no external MCP relay or cloud proxy in between. Second, this MCP server is built on **WordPress core** - the official Abilities API plus Application Passwords - with no separate API-key system or proprietary protocol layer. Every MCP call is capability-checked per object, and a master switch turns the MCP server off in one click.
 
 = Do I need an API key or an account? =
 
@@ -182,7 +184,7 @@ AI Jobs run real site maintenance from inside wp-admin: you state the outcome, N
 
 = What is Agent View? =
 
-Agent View is a browser workspace where an agent opens and drives the real, rendered pages of your site while you watch - clicking elements, filling fields, resizing the viewport, auditing accessibility and reading console errors, with a selector for every element. Every change stops for approval by default. It is included in the free plugin.
+Agent View is a browser workspace where an agent opens and drives the real, rendered pages of your site while you watch - clicking elements, filling fields, resizing the viewport, auditing accessibility and reading console errors, with a selector for every element. Every change stops for approval by default. Agent View is part of NIBWP Pro.
 
 = Will it slow down my site? =
 
@@ -229,6 +231,19 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 7. Jobs - say the outcome; NIBWP plans it, pauses for approval before anything risky, and reports back in plain English.
 
 == Changelog ==
+
+= 2.0.0 =
+* New: History & Undo - see every change your AI made in plain words and undo it in one click. Anything deleted waits in a bin.
+* New: your AI can manage plugins and themes - install and update from WordPress.org, switch them on and off, delete them, and check for updates.
+* New: more WooCommerce tools - products, variations, orders, refunds, coupons, customers, reviews and reports.
+* New Connect screen: three steps to connect, the popular AI tools up front with search for the rest, and your connections in their own tab.
+* When AI tools are switched off, your AI app now says so and tells you where to switch them on.
+* Agent View is now part of NIBWP Pro.
+
+= 1.2.12 =
+* Copy prompt works on every site, including local http:// installs: on the Connect screen, the dashboard and the how-to guide.
+* The headless runner pairs with a key of its own, created under Agent View, alongside its application password.
+* Every new panel and message is translated into all eight languages, Arabic included.
 
 = 1.2.11 =
 * Every tool now weighs the particular post, user, term or file in front of it, so an account reaches exactly what its role reaches in wp-admin and no further.
@@ -300,6 +315,12 @@ The MCP server itself never sends your site content anywhere. A few optional fea
 * Master on/off switch, per-site key/value memory store, and allow-listed filesystem read.
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+History & Undo for every AI change, plugin and theme tools, more WooCommerce tools and a simpler Connect screen.
+
+= 1.2.12 =
+Copy prompt works on every site, including local http:// installs, and the headless runner pairs with a key of its own.
 
 = 1.2.11 =
 Every tool now checks the particular post, user, term or file it was asked about. Recommended for all sites. Also: the admin in eight languages with a right-to-left layout for Arabic.

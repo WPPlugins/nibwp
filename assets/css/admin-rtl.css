@@ -1,4 +1,4 @@
-/* rtl-source: 16a764b11f44ed1838739029b972c255839f4677 */
+/* rtl-source: b2a146e01e27f11b936ab96e4a78bbd65e5184e9 */
 /* Generated from admin.css by build/rtl.sh (rtlcss 4.3.0). Do not edit; change the source and re-run. */
 /* ══════════════════════════════════════════════
    CSS Variables — Design Tokens
@@ -1697,7 +1697,10 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    /* The list names actual actions now, not one hub ability, so it needs the
+       whole width and is allowed to wrap under the count. */
+    flex-wrap: wrap;
+    gap: 4px 8px;
 }
 .nibwp-ability-count {
     font-size: 12px;
@@ -1705,9 +1708,12 @@ body[class*="nibwp_page_"] #wpbody-content > .wrap {
     font-weight: 500;
 }
 .nibwp-ability-list {
+    flex-basis: 100%;
     font-size: 11px;
+    line-height: 1.5;
     color: var(--nw-text-muted-2);
     font-family: var(--nw-mono);
+    overflow-wrap: anywhere;
 }
 
 /* ══════════════════════════════════════════════

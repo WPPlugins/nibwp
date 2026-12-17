@@ -44,13 +44,17 @@ function nibwp_render_skills_page(): void
                 <p class="nibwp-subtitle"><?php esc_html_e('Skills teach your AI assistant how to build with a specific tool. Free skills are included; add-on skills are available from nibwp.com.', 'nibwp'); ?></p>
             </div>
         </div>
+        <?php if (function_exists('nibwp_offer_hero')) { nibwp_offer_hero(); } ?>
         <div class="nw-skill-grid">
             <?php foreach (nibwp_skills_discover() as $skill):
                 $id         = (string) $skill['id'];
                 $is_premium = !empty($skill['premium']);
                 $enabled    = !$is_premium && nibwp_skill_is_enabled($id);
                 ?>
-                <div class="nw-skill-card <?php echo $is_premium ? 'is-premium' : ($enabled ? 'is-active' : 'is-unlocked'); ?>">
+                <div class="nw-skill-card <?php echo $is_premium ? 'is-premium is-locked' : ($enabled ? 'is-active' : 'is-unlocked'); ?>"<?php if ($is_premium): ?> data-nibwp-offer="<?php echo esc_attr((string) ($skill['name'] ?? $id)); ?>"<?php endif; ?>>
+                    <?php if ($is_premium): ?>
+                        <div class="nw-skill-card__premium-tag"><?php esc_html_e('PRO', 'nibwp'); ?></div>
+                    <?php endif; ?>
                     <div class="nw-skill-card__head">
                         <div class="nw-skill-card__title">
                             <strong><?php echo esc_html((string) ($skill['name'] ?? $id)); ?></strong>
@@ -68,9 +72,7 @@ function nibwp_render_skills_page(): void
                     <div class="nw-skill-card__foot">
                         <div class="nw-skill-card__action">
                             <?php if ($is_premium): ?>
-                                <a href="<?php echo esc_url(nibwp_pricing_url()); ?>" target="_blank" rel="noopener" class="button">
-                                    <?php esc_html_e('Learn more on nibwp.com', 'nibwp'); ?>
-                                </a>
+                                <?php echo function_exists('nibwp_offer_link') ? nibwp_offer_link((string) ($skill['name'] ?? $id)) : ''; ?>
                             <?php else: ?>
                                 <form method="post" style="margin:0;">
                                     <?php wp_nonce_field('nibwp_skill_toggle'); ?>
@@ -100,8 +102,8 @@ function nibwp_render_upgrade_page(): void
     <div class="wrap nibwp-wrap">
         <div class="nibwp-page-header">
             <div>
-                <h1><?php esc_html_e('NIBWP Pro and Bundle', 'nibwp'); ?></h1>
-                <p class="nibwp-subtitle"><?php esc_html_e('This plugin is complete on its own. NIBWP Pro and the Bundle are separate products from nibwp.com that add integrations and builder skills.', 'nibwp'); ?></p>
+                <h1><?php esc_html_e('NibWP Pro', 'nibwp'); ?></h1>
+                <p class="nibwp-subtitle"><?php esc_html_e('This plugin is complete on its own. NibWP Pro is a separate plugin from nibwp.com that adds every integration, every Pro skill, Workflows and Agent View.', 'nibwp'); ?></p>
             </div>
         </div>
         <?php nibwp_render_pricing_grid(); ?>
@@ -113,7 +115,7 @@ function nibwp_render_upgrade_page(): void
 add_action('admin_menu', static function (): void {
     add_submenu_page(
         'nibwp-dashboard',
-        __('NIBWP Pro', 'nibwp'),
+        __('NibWP Pro', 'nibwp'),
         __('Upgrade', 'nibwp'),
         'manage_options',
         'nibwp-license',
